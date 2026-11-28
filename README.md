@@ -51,6 +51,18 @@ Built for personal use on a Samsung S24 Ultra (Android).
 - [ ] Quiz level B1 (later)
 - [ ] Long-term spaced repetition scheduling (days, not just rounds) (later)
 
+## Screenshots
+
+Captured from DeutschLock running on a Samsung S24 Ultra. The app uses a light theme in these examples; switch to Dark in Settings to use the dark theme.
+
+| Home | Stats | Daily limits |
+|---|---|---|
+| <img src="docs/screenshots/home.png" width="220" alt="DeutschLock home dashboard showing today's app usage and limits"> | <img src="docs/screenshots/stats.png" width="220" alt="Weekly stats with a selected day and per-app usage"> | <img src="docs/screenshots/limits.png" width="220" alt="Daily limits for selected apps"> |
+
+| Apps | Settings | Preview lock |
+|---|---|---|
+| <img src="docs/screenshots/apps.png" width="220" alt="Installed apps picker with selected apps"> | <img src="docs/screenshots/settings.png" width="220" alt="Settings for theme, quiz difficulty, sleep schedule, and required access"> | <img src="docs/screenshots/lock.png" width="220" alt="Preview lock screen with German quiz and Quick peek options"> |
+
 ## Tech stack
 
 - **Language:** Kotlin
