@@ -1,0 +1,383 @@
+package com.deutschlock.app.ui.quiz
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.deutschlock.app.data.Question
+import com.deutschlock.app.data.QuestionBank
+import com.deutschlock.app.data.QuizLogic
+import com.deutschlock.app.ui.theme.BackgroundDark
+import com.deutschlock.app.ui.theme.BrandViolet
+import com.deutschlock.app.ui.theme.BrandVioletSoft
+import com.deutschlock.app.ui.theme.OnSurfaceDim
+import com.deutschlock.app.ui.theme.OnSurfaceLight
+import com.deutschlock.app.ui.theme.SurfaceBorder
+import com.deutschlock.app.ui.theme.SurfaceElevated
+import com.deutschlock.app.ui.theme.TimerGreen
+import com.deutschlock.app.ui.theme.TimerRed
+import com.deutschlock.app.ui.theme.Hairline
+import com.deutschlock.app.ui.theme.RulingLabel
+import com.deutschlock.app.ui.theme.VerticalRail
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/**
+ * One question per screen. Multiple-choice questions flash the right answer
+ * green and a wrong pick red; word-order questions are built by tapping
+ * chips into place and checking the sentence. The quiz moves on by itself.
+ */
+@Composable
+fun QuizScreen(
+    questions: List<Question>,
+    onPassed: () -> Unit,
+    onFailed: () -> Unit,
+    onQuestionResult: (Question, Boolean) -> Unit = { _, _ -> },
+) {
+    var index by remember { mutableIntStateOf(0) }
+    var score by remember { mutableIntStateOf(0) }
+    var finished by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    fun answered(q: Question, correct: Boolean) {
+        if (correct) score++
+        onQuestionResult(q, correct)
+        scope.launch {
+            delay(1400)
+            if (index + 1 >= questions.size) {
+                finished = true
+            } else {
+                index++
+            }
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(BackgroundDark),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        if (finished) {
+            val passed = QuizLogic.passed(score)
+            QuizResult(
+                passed = passed,
+                score = score,
+                total = questions.size,
+                onDone = { if (passed) onPassed() else onFailed() },
+            )
+        } else {
+            val q = questions[index]
+            // Scrollable: long prompts, wrapped word chips and large font
+            // sizes must never push the answer or the Check button off screen.
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                RulingLabel("A2", "German practice")
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Question ${index + 1} of ${questions.size}", style = MaterialTheme.typography.titleLarge, color = OnSurfaceLight, modifier = Modifier.weight(1f))
+                    VerticalRail(Modifier.height(28.dp))
+                    Text("${score} right", style = MaterialTheme.typography.labelLarge, color = BrandViolet, modifier = Modifier.padding(start = 10.dp))
+                }
+                Spacer(Modifier.height(10.dp))
+                QuizProgress(index = index, total = questions.size)
+                Spacer(Modifier.height(20.dp))
+                androidx.compose.runtime.key(index) {
+                    if (q.type == Question.TYPE_ORDER) {
+                        OrderQuestion(q, onDone = { correct -> answered(q, correct) })
+                    } else {
+                        ChoiceQuestion(q, onDone = { correct -> answered(q, correct) })
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = "Pass with ${QuestionBank.PASSING_SCORE} of ${questions.size} correct",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = OnSurfaceDim,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuestionCard(prompt: String) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+    ) {
+        Text(
+            text = prompt,
+            style = MaterialTheme.typography.headlineSmall,
+            color = OnSurfaceLight,
+        )
+        Spacer(Modifier.height(14.dp))
+        Hairline()
+    }
+}
+
+@Composable
+private fun ChoiceQuestion(q: Question, onDone: (Boolean) -> Unit) {
+    var selected by remember { mutableIntStateOf(-1) }
+    val answered = selected >= 0
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        QuestionCard(prompt = q.prompt)
+        Spacer(Modifier.height(24.dp))
+        q.options.forEachIndexed { i, option ->
+            val isCorrect = i == q.answerIndex
+            val borderColor = when {
+                !answered -> SurfaceBorder
+                isCorrect -> TimerGreen
+                i == selected -> TimerRed
+                else -> SurfaceBorder
+            }
+            val bg = when {
+                !answered -> SurfaceElevated
+                isCorrect -> TimerGreen.copy(alpha = 0.15f)
+                i == selected -> TimerRed.copy(alpha = 0.15f)
+                else -> SurfaceElevated
+            }
+            OutlinedButton(
+                onClick = {
+                    selected = i
+                    onDone(isCorrect)
+                },
+                enabled = !answered,
+                modifier = Modifier.fillMaxWidth(),
+                border = BorderStroke(1.dp, borderColor),
+                shape = MaterialTheme.shapes.small,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+                colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = bg, contentColor = OnSurfaceLight),
+            ) {
+                Text(text = option, style = MaterialTheme.typography.titleMedium, color = OnSurfaceLight, modifier = Modifier.fillMaxWidth())
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OrderQuestion(q: Question, onDone: (Boolean) -> Unit) {
+    var chosen by remember { mutableStateOf(listOf<Int>()) }
+    var submitted by remember { mutableStateOf(false) }
+    val correctSentence = chosen.map { q.options[it] } == q.answerWords
+    val remaining = q.options.indices.filter { it !in chosen }
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        QuestionCard(prompt = q.prompt)
+        Spacer(Modifier.height(20.dp))
+
+        // The sentence being built.
+        FlowRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 96.dp)
+                .background(SurfaceElevated, MaterialTheme.shapes.small)
+                .border(
+                    2.dp,
+                    when {
+                        !submitted -> BrandViolet
+                        correctSentence -> TimerGreen
+                        else -> TimerRed
+                    },
+                    MaterialTheme.shapes.small,
+                )
+                    .padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            chosen.forEach { wordIndex ->
+                WordChip(
+                    text = q.options[wordIndex],
+                    filled = true,
+                    enabled = !submitted,
+                    onClick = { chosen = chosen - wordIndex },
+                )
+            }
+            if (chosen.isEmpty()) {
+                Text(
+                    text = "Tap the words below in the right order",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = OnSurfaceDim,
+                    modifier = Modifier.padding(8.dp),
+                )
+            }
+        }
+        Spacer(Modifier.height(20.dp))
+
+        // The word pool.
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            remaining.forEach { wordIndex ->
+                WordChip(
+                    text = q.options[wordIndex],
+                    filled = false,
+                    enabled = !submitted,
+                    onClick = { chosen = chosen + wordIndex },
+                )
+            }
+        }
+        Spacer(Modifier.height(20.dp))
+
+        if (submitted && !correctSentence) {
+            Text(
+                text = q.answerWords.joinToString(" "),
+                style = MaterialTheme.typography.titleMedium,
+                color = TimerGreen,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(12.dp))
+        }
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (chosen.isNotEmpty() && !submitted) {
+                TextButton(onClick = { chosen = emptyList() }) {
+                    Text(
+                        text = "Clear",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = OnSurfaceDim,
+                    )
+                }
+                Spacer(Modifier.size(8.dp))
+            }
+            Button(
+                onClick = {
+                    submitted = true
+                    onDone(correctSentence)
+                },
+                enabled = !submitted && remaining.isEmpty(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = BrandViolet,
+                    contentColor = Color.White,
+                    disabledContainerColor = BrandViolet.copy(alpha = 0.25f),
+                    disabledContentColor = OnSurfaceDim,
+                ),
+                shape = RoundedCornerShape(16.dp),
+            ) {
+                Text(
+                    text = "Check",
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun WordChip(
+    text: String,
+    filled: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    androidx.compose.material3.FilterChip(
+        selected = filled,
+        onClick = onClick,
+        enabled = enabled,
+        label = { Text(text, style = MaterialTheme.typography.titleMedium) },
+    )
+}
+
+@Composable
+private fun QuizProgress(index: Int, total: Int) {
+    Row(Modifier.fillMaxWidth().height(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        repeat(total) { i ->
+            val color = when { i < index -> TimerGreen; i == index -> BrandViolet; else -> SurfaceBorder }
+            Box(Modifier.weight(1f).height(if (i == index) 3.dp else 1.dp).background(color))
+            if (i < total - 1) Spacer(Modifier.size(6.dp))
+        }
+    }
+}
+
+@Composable
+private fun QuizResult(
+    passed: Boolean,
+    score: Int,
+    total: Int,
+    onDone: () -> Unit,
+) {
+    val accent = if (passed) TimerGreen else TimerRed
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.padding(32.dp),
+    ) {
+        RulingLabel("${score}/${total}", if (passed) "Passed" else "Try again")
+        Spacer(Modifier.height(24.dp))
+        Text(text = if (passed) "A little more time" else "Keep practicing", style = MaterialTheme.typography.headlineMedium, color = OnSurfaceLight, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = if (passed) {
+                "$score of $total correct. Enjoy your 15 minutes."
+            } else {
+                "$score of $total correct. Missed questions will come back. Next quiz in 10 minutes."
+            },
+            style = MaterialTheme.typography.bodyLarge,
+            color = OnSurfaceDim,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(32.dp))
+        Button(
+            onClick = onDone,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = BrandViolet,
+                contentColor = Color.White,
+            ),
+            shape = RoundedCornerShape(16.dp),
+        ) {
+            Text(
+                text = if (passed) "Open the app" else "Back to the lock",
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+    }
+}

@@ -1,0 +1,1423 @@
+{
+  "version": 3,
+  "questions": [
+    {
+      "id": 1,
+      "level": "A1",
+      "prompt": "Which article goes with „Haus“?",
+      "options": [
+        "der Haus",
+        "das Haus",
+        "die Haus"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 2,
+      "level": "A1",
+      "prompt": "„Guten Morgen“ means…",
+      "options": [
+        "Good night",
+        "Good evening",
+        "Good morning"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 3,
+      "level": "A1",
+      "prompt": "Which article goes with „Frau“?",
+      "options": [
+        "der Frau",
+        "das Frau",
+        "die Frau"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 4,
+      "level": "A1",
+      "prompt": "„Ich ___ aus Marokko.“",
+      "options": [
+        "kommst",
+        "kommt",
+        "komme"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 5,
+      "level": "A1",
+      "prompt": "„danke“ means…",
+      "options": [
+        "please",
+        "thank you",
+        "sorry"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 6,
+      "level": "A1",
+      "prompt": "Which article goes with „Kind“?",
+      "options": [
+        "das Kind",
+        "der Kind",
+        "die Kind"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 7,
+      "level": "A1",
+      "prompt": "„Er ___ Fußball.“",
+      "options": [
+        "spielst",
+        "spiele",
+        "spielt"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 8,
+      "level": "A1",
+      "prompt": "„der Hund“ is…",
+      "options": [
+        "the cat",
+        "the bird",
+        "the dog"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 9,
+      "level": "A1",
+      "prompt": "„Wie ___ du?“",
+      "options": [
+        "heiße",
+        "heißen",
+        "heißt"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 10,
+      "level": "A1",
+      "prompt": "„die Katze“ is…",
+      "options": [
+        "the dog",
+        "the cat",
+        "the mouse"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 11,
+      "level": "A1",
+      "prompt": "„Wir ___ Deutsch.“",
+      "options": [
+        "lernen",
+        "lernt",
+        "lernst"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 12,
+      "level": "A1",
+      "prompt": "„das Wasser“ means…",
+      "options": [
+        "the juice",
+        "the milk",
+        "the water"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 13,
+      "level": "A1",
+      "prompt": "Which one is a number?",
+      "options": [
+        "sieben",
+        "blau",
+        "heute"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 14,
+      "level": "A1",
+      "prompt": "„heute“ means…",
+      "options": [
+        "yesterday",
+        "tomorrow",
+        "today"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 15,
+      "level": "A1",
+      "prompt": "Which article goes with „Mann“?",
+      "options": [
+        "der Mann",
+        "die Mann",
+        "das Mann"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 16,
+      "level": "A1",
+      "prompt": "„___ ihr aus Deutschland?“",
+      "options": [
+        "Kommt",
+        "Kommen",
+        "Komme"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 17,
+      "level": "A1",
+      "prompt": "„das Brot“ is…",
+      "options": [
+        "the cheese",
+        "the butter",
+        "the bread"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 18,
+      "level": "A1",
+      "prompt": "„Ich trinke ___ Kaffee.“",
+      "options": [
+        "ein",
+        "einen",
+        "eine"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 19,
+      "level": "A1",
+      "prompt": "„morgen“ means…",
+      "options": [
+        "the day after tomorrow",
+        "yesterday",
+        "tomorrow"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 20,
+      "level": "A1",
+      "prompt": "„der Tisch“ is…",
+      "options": [
+        "the door",
+        "the chair",
+        "the table"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 21,
+      "level": "A1",
+      "prompt": "„Wo wohnst du?“ – „___ wohne in Meknes.“",
+      "options": [
+        "Ich",
+        "Er",
+        "Du"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 22,
+      "level": "A1",
+      "prompt": "„rot“ is a…",
+      "options": [
+        "number",
+        "animal",
+        "color"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 23,
+      "level": "A1",
+      "prompt": "„die Schule“ means…",
+      "options": [
+        "the hospital",
+        "the school",
+        "the station"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 24,
+      "level": "A1",
+      "prompt": "„Wir gehen ___ Kino.“",
+      "options": [
+        "am",
+        "ins",
+        "im"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 25,
+      "level": "A2",
+      "prompt": "„das Auto“ is…",
+      "options": [
+        "the car",
+        "the bike",
+        "the bus"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 26,
+      "level": "A2",
+      "prompt": "„kalt“ is the opposite of…",
+      "options": [
+        "heiß",
+        "klein",
+        "langsam"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 27,
+      "level": "A2",
+      "prompt": "„Ich trinke ___ Milch.“",
+      "options": [
+        "der",
+        "die",
+        "dem"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 28,
+      "level": "A2",
+      "prompt": "„Montag“ is a…",
+      "options": [
+        "month",
+        "day of the week",
+        "season"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 29,
+      "level": "A2",
+      "prompt": "„Januar“ is a…",
+      "options": [
+        "day of the week",
+        "season",
+        "month"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 30,
+      "level": "A2",
+      "prompt": "„Sommer“ is a…",
+      "options": [
+        "day of the week",
+        "season",
+        "month"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 31,
+      "level": "A2",
+      "prompt": "eins, zwei, ___",
+      "options": [
+        "vier",
+        "fünf",
+        "drei"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 32,
+      "level": "A2",
+      "prompt": "„Bitte“ means…",
+      "options": [
+        "please",
+        "yes",
+        "thank you"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 33,
+      "level": "A2",
+      "prompt": "„Entschuldigung“ means…",
+      "options": [
+        "excuse me",
+        "good luck",
+        "goodbye"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 34,
+      "level": "A2",
+      "prompt": "„Auf Wiedersehen“ means…",
+      "options": [
+        "welcome",
+        "good morning",
+        "goodbye"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 35,
+      "level": "A2",
+      "prompt": "„Ich lese ___ Buch.“",
+      "options": [
+        "eine",
+        "ein",
+        "einen"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 36,
+      "level": "A2",
+      "prompt": "„die Tür“ is…",
+      "options": [
+        "the door",
+        "the window",
+        "the wall"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 37,
+      "level": "A2",
+      "prompt": "„das Fenster“ is…",
+      "options": [
+        "the door",
+        "the window",
+        "the roof"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 38,
+      "level": "A2",
+      "prompt": "Someone asking „Wo ist der Bahnhof?“ wants…",
+      "options": [
+        "a time",
+        "a place",
+        "a price"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 39,
+      "level": "A2",
+      "prompt": "Someone asking „Wie viel kostet das?“ wants…",
+      "options": [
+        "the time",
+        "the price",
+        "your name"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 40,
+      "level": "A2",
+      "prompt": "„Ich habe Hunger.“ means…",
+      "options": [
+        "I'm tired",
+        "I'm thirsty",
+        "I'm hungry"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 41,
+      "level": "A1",
+      "prompt": "Which article goes with „Buch“?",
+      "options": [
+        "der Buch",
+        "das Buch",
+        "die Buch"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 42,
+      "level": "A1",
+      "prompt": "„Wie heißt du?“ means…",
+      "options": [
+        "How old are you?",
+        "What is your name?",
+        "Where do you live?"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 43,
+      "level": "A1",
+      "prompt": "„Sie ___ aus Spanien.“",
+      "options": [
+        "kommt",
+        "kommst",
+        "komme"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 44,
+      "level": "A1",
+      "prompt": "eins, zwei, ___",
+      "options": [
+        "vier",
+        "drei",
+        "fünf"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 45,
+      "level": "A1",
+      "prompt": "Which is a correct plural?",
+      "options": [
+        "die Haus",
+        "die Häuser",
+        "der Häuser"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 46,
+      "level": "A1",
+      "prompt": "„Heute ist Montag. Morgen ist ___“",
+      "options": [
+        "Sonntag",
+        "Freitag",
+        "Dienstag"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 47,
+      "level": "A1",
+      "prompt": "„Ich habe ___ Hund.“ (a dog)",
+      "options": [
+        "einen",
+        "einem",
+        "eine"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 48,
+      "level": "A1",
+      "prompt": "„rot“ means…",
+      "options": [
+        "green",
+        "red",
+        "blue"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 49,
+      "level": "A1",
+      "prompt": "„Wir ___ Deutsch.“",
+      "options": [
+        "lernt",
+        "lernen",
+        "lernst"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 50,
+      "level": "A1",
+      "prompt": "Which article goes with „Mutter“?",
+      "options": [
+        "der Mutter",
+        "das Mutter",
+        "die Mutter"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 51,
+      "level": "A1",
+      "prompt": "„Bitte“ means…",
+      "options": [
+        "thank you",
+        "please",
+        "sorry"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 52,
+      "level": "A1",
+      "prompt": "„Du ___ müde.“",
+      "options": [
+        "bin",
+        "bist",
+        "ist"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 53,
+      "level": "A1",
+      "prompt": "Which means „the cat“?",
+      "options": [
+        "der Katze",
+        "das Katze",
+        "die Katze"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 54,
+      "level": "A1",
+      "prompt": "„Wie viel kostet das?“ means…",
+      "options": [
+        "What time is it?",
+        "How much does it cost?",
+        "Where is the station?"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 55,
+      "level": "A1",
+      "prompt": "„Es ist halb drei.“ means…",
+      "options": [
+        "3:30",
+        "2:30",
+        "3:15"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 56,
+      "level": "A1",
+      "prompt": "„Ich trinke gern ___“",
+      "options": [
+        "Wasser",
+        "trinken",
+        "essen"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 57,
+      "level": "A2",
+      "prompt": "„Ich habe gestern einen Film ___.“",
+      "options": [
+        "sehen",
+        "gesehen",
+        "sahst"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 58,
+      "level": "A2",
+      "prompt": "„Sie ist nach Berlin ___.“",
+      "options": [
+        "gefahren",
+        "gefahrt",
+        "fahren"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 59,
+      "level": "A2",
+      "prompt": "„mit“ always takes which case?",
+      "options": [
+        "accusative",
+        "dative",
+        "genitive"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 60,
+      "level": "A2",
+      "prompt": "„Das Geschenk ist ___ meine Schwester.“",
+      "options": [
+        "für",
+        "mit",
+        "bei"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 61,
+      "level": "A2",
+      "prompt": "„Ich bleibe zu Hause, ___ ich krank bin.“",
+      "options": [
+        "weil",
+        "denn",
+        "und"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 62,
+      "level": "A2",
+      "prompt": "„Er sagt, ___ er morgen kommt.“",
+      "options": [
+        "dass",
+        "denn",
+        "weil"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 63,
+      "level": "A2",
+      "prompt": "In a „weil“ clause, the conjugated verb goes…",
+      "options": [
+        "in second position",
+        "to the end",
+        "to the start"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 64,
+      "level": "A2",
+      "prompt": "„Mein Bruder ist ___ als ich.“",
+      "options": [
+        "alt",
+        "älter",
+        "am ältesten"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 65,
+      "level": "A2",
+      "prompt": "„Ich helfe ___ Mutter.“",
+      "options": [
+        "meine",
+        "meiner",
+        "mein"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 66,
+      "level": "A2",
+      "prompt": "„Der Film gefällt ___.“",
+      "options": [
+        "ich",
+        "mir",
+        "mich"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 67,
+      "level": "A2",
+      "prompt": "„Wir freuen ___ auf den Urlaub.“",
+      "options": [
+        "uns",
+        "sich",
+        "euch"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 68,
+      "level": "A2",
+      "prompt": "„Er steht um 7 Uhr ___.“ (aufstehen)",
+      "options": [
+        "an",
+        "auf",
+        "ein"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 69,
+      "level": "A2",
+      "prompt": "„Ich wohne ___ einem Jahr in Casablanca.“",
+      "options": [
+        "seit",
+        "vor",
+        "für"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 70,
+      "level": "A2",
+      "prompt": "„vor“ with a time expression means…",
+      "options": [
+        "since",
+        "ago",
+        "for"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 71,
+      "level": "A2",
+      "prompt": "„Das ist ___ Auto.“ (her car)",
+      "options": [
+        "ihr",
+        "ihre",
+        "ihren"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 72,
+      "level": "A2",
+      "prompt": "„___ du gestern zu Hause?“ (sein, past)",
+      "options": [
+        "Bist",
+        "Warst",
+        "War"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 73,
+      "level": "A2",
+      "prompt": "„Wir ___ keine Zeit.“ (haben, past)",
+      "options": [
+        "haben",
+        "hatten",
+        "hattest"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 74,
+      "level": "A2",
+      "prompt": "„Ich gehe in ___ Schule.“ (direction)",
+      "options": [
+        "der",
+        "die",
+        "dem"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 75,
+      "level": "A2",
+      "prompt": "„Das Buch liegt auf ___ Tisch.“ (location)",
+      "options": [
+        "den",
+        "dem",
+        "der"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 76,
+      "level": "A2",
+      "prompt": "„___ ich Zeit habe, lerne ich Deutsch.“",
+      "options": [
+        "Wann",
+        "Wenn",
+        "Als"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 77,
+      "level": "A2",
+      "prompt": "„___ ich ein Kind war, wohnten wir in Fès.“",
+      "options": [
+        "Wenn",
+        "Als",
+        "Wann"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 78,
+      "level": "A2",
+      "prompt": "„___ mir bitte!“ (helfen, imperative du)",
+      "options": [
+        "Hilfst",
+        "Hilf",
+        "Helfe"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 79,
+      "level": "A2",
+      "prompt": "„zum“ is short for…",
+      "options": [
+        "zu die",
+        "zu dem",
+        "zu der"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 80,
+      "level": "A2",
+      "prompt": "„Ich lerne Deutsch, ___ bessere Arbeit zu finden.“",
+      "options": [
+        "um",
+        "für",
+        "ohne"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 81,
+      "type": "blank",
+      "level": "A1",
+      "d": 1,
+      "prompt": "„Ich ___ Student.“",
+      "options": [
+        "bin",
+        "bist",
+        "ist"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 82,
+      "type": "blank",
+      "level": "A1",
+      "d": 1,
+      "prompt": "„Das ist ___ Apfel.“",
+      "options": [
+        "ein",
+        "eine",
+        "einen"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 83,
+      "type": "blank",
+      "level": "A1",
+      "d": 1,
+      "prompt": "„Wir kommen ___ Marokko.“",
+      "options": [
+        "aus",
+        "von",
+        "bei"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 84,
+      "type": "blank",
+      "level": "A1",
+      "d": 2,
+      "prompt": "„___ ist dein Name?“",
+      "options": [
+        "Wie",
+        "Was",
+        "Wer"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 85,
+      "type": "blank",
+      "level": "A1",
+      "d": 1,
+      "prompt": "„Ich trinke jeden Morgen ___.“",
+      "options": [
+        "Kaffee",
+        "trinken",
+        "schnell"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 86,
+      "type": "blank",
+      "level": "A1",
+      "d": 2,
+      "prompt": "„Sie ___ zwei Kinder.“",
+      "options": [
+        "haben",
+        "hat",
+        "hast"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 87,
+      "type": "blank",
+      "level": "A1",
+      "d": 2,
+      "prompt": "„Der Mann ___ ein Auto.“",
+      "options": [
+        "fährt",
+        "fährst",
+        "fahren"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 88,
+      "type": "blank",
+      "level": "A1",
+      "d": 2,
+      "prompt": "„___ du gern Fußball?“",
+      "options": [
+        "Spielst",
+        "Spielt",
+        "Spiele"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 89,
+      "type": "blank",
+      "level": "A1",
+      "d": 3,
+      "prompt": "„Das Wetter ist heute ___.“",
+      "options": [
+        "schön",
+        "schönst",
+        "schöner"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 90,
+      "type": "blank",
+      "level": "A1",
+      "d": 2,
+      "prompt": "„Ich wohne ___ Casablanca.“",
+      "options": [
+        "in",
+        "bei",
+        "zu"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 91,
+      "type": "order",
+      "level": "A1",
+      "d": 1,
+      "prompt": "Put the words in order: „I learn German every day.“",
+      "words": [
+        "Ich",
+        "lerne",
+        "jeden",
+        "Tag",
+        "Deutsch"
+      ]
+    },
+    {
+      "id": 92,
+      "type": "order",
+      "level": "A1",
+      "d": 1,
+      "prompt": "Put the words in order: „You like drinking coffee.“",
+      "words": [
+        "Du",
+        "trinkst",
+        "gern",
+        "Kaffee"
+      ]
+    },
+    {
+      "id": 93,
+      "type": "order",
+      "level": "A1",
+      "d": 1,
+      "prompt": "Put the words in order: „We live in Berlin.“",
+      "words": [
+        "Wir",
+        "wohnen",
+        "in",
+        "Berlin"
+      ]
+    },
+    {
+      "id": 94,
+      "type": "order",
+      "level": "A1",
+      "d": 2,
+      "prompt": "Put the words in order: „She has two children.“",
+      "words": [
+        "Sie",
+        "hat",
+        "zwei",
+        "Kinder"
+      ]
+    },
+    {
+      "id": 95,
+      "type": "order",
+      "level": "A1",
+      "d": 2,
+      "prompt": "Put the words in order: „He likes playing football.“",
+      "words": [
+        "Er",
+        "spielt",
+        "gern",
+        "Fußball"
+      ]
+    },
+    {
+      "id": 96,
+      "type": "order",
+      "level": "A1",
+      "d": 3,
+      "prompt": "Put the words in order: „The book is very interesting.“",
+      "words": [
+        "Das",
+        "Buch",
+        "ist",
+        "sehr",
+        "interessant"
+      ]
+    },
+    {
+      "id": 97,
+      "type": "choice",
+      "level": "A1",
+      "d": 2,
+      "prompt": "Which article goes with „Apfel“?",
+      "options": [
+        "der Apfel",
+        "das Apfel",
+        "die Apfel"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 98,
+      "type": "choice",
+      "level": "A1",
+      "d": 2,
+      "prompt": "„Wie ___ es dir?“",
+      "options": [
+        "geht",
+        "gehst",
+        "gehen"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 99,
+      "type": "choice",
+      "level": "A1",
+      "d": 1,
+      "prompt": "„Tschüss“ means…",
+      "options": [
+        "hello",
+        "bye",
+        "please"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 100,
+      "type": "choice",
+      "level": "A1",
+      "d": 2,
+      "prompt": "Which means „the water“?",
+      "options": [
+        "der Wasser",
+        "das Wasser",
+        "die Wasser"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 101,
+      "type": "blank",
+      "level": "A2",
+      "d": 1,
+      "prompt": "„Ich habe gestern Fußball ___.“",
+      "options": [
+        "gespielt",
+        "spielen",
+        "spielte"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 102,
+      "type": "blank",
+      "level": "A2",
+      "d": 2,
+      "prompt": "„Wir sind nach Hause ___.“",
+      "options": [
+        "gegangen",
+        "geht",
+        "gehen"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 103,
+      "type": "blank",
+      "level": "A2",
+      "d": 2,
+      "prompt": "„Ich freue mich ___ das Wochenende.“",
+      "options": [
+        "auf",
+        "über",
+        "für"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 104,
+      "type": "blank",
+      "level": "A2",
+      "d": 2,
+      "prompt": "„Er arbeitet ___ einer Bank.“",
+      "options": [
+        "bei",
+        "zu",
+        "von"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 105,
+      "type": "blank",
+      "level": "A2",
+      "d": 3,
+      "prompt": "„Das Kind hat ___ Hausaufgaben gemacht.“ (none)",
+      "options": [
+        "keine",
+        "kein",
+        "keinen"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 106,
+      "type": "blank",
+      "level": "A2",
+      "d": 2,
+      "prompt": "„___ du mir das Salz geben?“",
+      "options": [
+        "Kannst",
+        "Kann",
+        "Kenne"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 107,
+      "type": "blank",
+      "level": "A2",
+      "d": 3,
+      "prompt": "„Ich habe ___ Bruder zwei Jahre nicht gesehen.“",
+      "options": [
+        "meinen",
+        "mein",
+        "meiner"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 108,
+      "type": "blank",
+      "level": "A2",
+      "d": 2,
+      "prompt": "„Sie wartet ___ den Bus.“",
+      "options": [
+        "auf",
+        "für",
+        "an"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 109,
+      "type": "order",
+      "level": "A2",
+      "d": 2,
+      "prompt": "Put the words in order: „I watched a film yesterday.“",
+      "words": [
+        "Ich",
+        "habe",
+        "gestern",
+        "einen",
+        "Film",
+        "gesehen"
+      ]
+    },
+    {
+      "id": 110,
+      "type": "order",
+      "level": "A2",
+      "d": 3,
+      "prompt": "Put the words in order: „Because I am ill, I am staying at home.“",
+      "words": [
+        "Weil",
+        "ich",
+        "krank",
+        "bin",
+        "bleibe",
+        "ich",
+        "zu",
+        "Hause"
+      ]
+    },
+    {
+      "id": 111,
+      "type": "order",
+      "level": "A2",
+      "d": 2,
+      "prompt": "Put the words in order: „He says that he is coming tomorrow.“",
+      "words": [
+        "Er",
+        "sagt",
+        "dass",
+        "er",
+        "morgen",
+        "kommt"
+      ]
+    },
+    {
+      "id": 112,
+      "type": "order",
+      "level": "A2",
+      "d": 2,
+      "prompt": "Put the words in order: „I am looking forward to the holiday.“",
+      "words": [
+        "Ich",
+        "freue",
+        "mich",
+        "auf",
+        "den",
+        "Urlaub"
+      ]
+    },
+    {
+      "id": 113,
+      "type": "order",
+      "level": "A2",
+      "d": 2,
+      "prompt": "Put the words in order: „She travelled to Berlin.“",
+      "words": [
+        "Sie",
+        "ist",
+        "nach",
+        "Berlin",
+        "gefahren"
+      ]
+    },
+    {
+      "id": 114,
+      "type": "order",
+      "level": "A2",
+      "d": 1,
+      "prompt": "Put the words in order: „Can you help me, please?“",
+      "words": [
+        "Kannst",
+        "du",
+        "mir",
+        "bitte",
+        "helfen"
+      ]
+    },
+    {
+      "id": 115,
+      "type": "order",
+      "level": "A2",
+      "d": 2,
+      "prompt": "Put the words in order: „We have not read the book.“",
+      "words": [
+        "Wir",
+        "haben",
+        "das",
+        "Buch",
+        "nicht",
+        "gelesen"
+      ]
+    },
+    {
+      "id": 116,
+      "type": "order",
+      "level": "A2",
+      "d": 3,
+      "prompt": "Put the words in order: „My brother is older than me.“",
+      "words": [
+        "Mein",
+        "Bruder",
+        "ist",
+        "älter",
+        "als",
+        "ich"
+      ]
+    },
+    {
+      "id": 117,
+      "type": "choice",
+      "level": "A2",
+      "d": 3,
+      "prompt": "„Ich gehe ___ Arzt.“ (to the doctor)",
+      "options": [
+        "zum",
+        "zur",
+        "zu dem"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 118,
+      "type": "choice",
+      "level": "A2",
+      "d": 2,
+      "prompt": "„Dieses Buch ist ___ als das andere.“",
+      "options": [
+        "interessanter",
+        "interessant",
+        "am interessantesten"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 119,
+      "type": "choice",
+      "level": "A2",
+      "d": 2,
+      "prompt": "„Sie ___ gestern spät angekommen.“",
+      "options": [
+        "ist",
+        "hat",
+        "war"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 120,
+      "type": "choice",
+      "level": "A2",
+      "d": 2,
+      "prompt": "„___ Wochenende fahren wir ans Meer.“",
+      "options": [
+        "Am",
+        "Im",
+        "Zum"
+      ],
+      "answer": 0
+    }
+  ]
+}

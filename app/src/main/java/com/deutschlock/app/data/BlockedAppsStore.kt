@@ -1,0 +1,63 @@
+package com.deutschlock.app.data
+
+import android.content.Context
+
+/** Stores which apps are blocked, their daily limits, and the quiz level. */
+class BlockedAppsStore(context: Context) {
+
+    private val prefs = context.getSharedPreferences("blocked_apps", Context.MODE_PRIVATE)
+
+    var blockedPackages: Set<String>
+        get() = prefs.getStringSet(KEY_BLOCKED, emptySet()) ?: emptySet()
+        set(value) = prefs.edit().putStringSet(KEY_BLOCKED, value).apply()
+
+    fun dailyLimitMinutes(packageName: String): Int =
+        prefs.getInt(KEY_LIMIT_PREFIX + packageName, DEFAULT_LIMIT_MINUTES)
+
+    fun setDailyLimitMinutes(packageName: String, minutes: Int) {
+        prefs.edit().putInt(KEY_LIMIT_PREFIX + packageName, minutes).apply()
+    }
+
+    /**
+     * Sleep mode: while enabled, blocked apps lock during the window
+     * regardless of usage, and quizzes are unavailable.
+     */
+    var sleepEnabled: Boolean
+        get() = prefs.getBoolean(KEY_SLEEP_ENABLED, false)
+        set(value) = prefs.edit().putBoolean(KEY_SLEEP_ENABLED, value).apply()
+
+    /** Window edges as minutes since midnight; may wrap past midnight. */
+    var sleepStartMinutes: Int
+        get() = prefs.getInt(KEY_SLEEP_START, com.deutschlock.app.sleep.SleepLogic.DEFAULT_START_MINUTES)
+        set(value) = prefs.edit().putInt(KEY_SLEEP_START, value).apply()
+
+    var sleepEndMinutes: Int
+        get() = prefs.getInt(KEY_SLEEP_END, com.deutschlock.app.sleep.SleepLogic.DEFAULT_END_MINUTES)
+        set(value) = prefs.edit().putInt(KEY_SLEEP_END, value).apply()
+
+    /** Quiz difficulty: [LEVEL_A1], [LEVEL_A2] or [LEVEL_MIX]. */
+    var quizLevel: String
+        get() = prefs.getString(KEY_QUIZ_LEVEL, LEVEL_MIX) ?: LEVEL_MIX
+        set(value) = prefs.edit().putString(KEY_QUIZ_LEVEL, value).apply()
+
+    var darkTheme: Boolean
+        get() = prefs.getBoolean(KEY_DARK_THEME, true)
+        set(value) = prefs.edit().putBoolean(KEY_DARK_THEME, value).apply()
+
+    companion object {
+        private const val KEY_BLOCKED = "blocked_packages"
+        private const val KEY_LIMIT_PREFIX = "limit_"
+        private const val KEY_QUIZ_LEVEL = "quiz_level"
+        private const val KEY_DARK_THEME = "dark_theme"
+        private const val KEY_SLEEP_ENABLED = "sleep_enabled"
+        private const val KEY_SLEEP_START = "sleep_start"
+        private const val KEY_SLEEP_END = "sleep_end"
+        const val DEFAULT_LIMIT_MINUTES = 60
+        const val MIN_LIMIT_MINUTES = 15
+        const val MAX_LIMIT_MINUTES = 240
+        const val LIMIT_STEP_MINUTES = 15
+        const val LEVEL_A1 = "A1"
+        const val LEVEL_A2 = "A2"
+        const val LEVEL_MIX = "MIX"
+    }
+}
