@@ -16,9 +16,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +32,8 @@ import com.deutschlock.app.data.BlockedAppsStore
 import com.deutschlock.app.sleep.SleepLogic
 import com.deutschlock.app.ui.theme.BrandViolet
 import com.deutschlock.app.ui.theme.Hairline
+import com.deutschlock.app.ui.theme.AppSlider
+import com.deutschlock.app.ui.theme.AppSwitch
 import com.deutschlock.app.ui.theme.OnSurfaceDim
 import com.deutschlock.app.ui.theme.OnSurfaceLight
 import com.deutschlock.app.ui.theme.RulingLabel
@@ -124,14 +123,13 @@ fun SettingsScreen(
                         Text("AMOLED black", style = MaterialTheme.typography.titleMedium, color = primaryText)
                         Text("Use a true black background to save power on AMOLED displays.", style = MaterialTheme.typography.bodySmall, color = secondaryText)
                     }
-                    Switch(
+                    AppSwitch(
                         checked = glassAmoled,
                         onCheckedChange = { enabled ->
                             store.liquidGlassAmoled = enabled
                             onLiquidGlassAmoledChanged(enabled)
                             changed()
                         },
-                        colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary),
                     )
                 }
                 Spacer(Modifier.height(18.dp))
@@ -142,7 +140,7 @@ fun SettingsScreen(
                     }
                     Text("${(glassFrost * 100).toInt()}%", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 }
-                Slider(
+                AppSlider(
                     value = glassFrost,
                     onValueChange = { value ->
                         glassFrost = value
@@ -150,11 +148,6 @@ fun SettingsScreen(
                         store.liquidGlassFrost = percent
                         onLiquidGlassFrostChanged(percent)
                     },
-                    valueRange = 0f..1f,
-                    colors = SliderDefaults.colors(
-                        thumbColor = MaterialTheme.colorScheme.primary,
-                        activeTrackColor = MaterialTheme.colorScheme.primary,
-                    ),
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Clear", style = MaterialTheme.typography.labelSmall, color = secondaryText)
@@ -168,7 +161,7 @@ fun SettingsScreen(
                     }
                     Text("${(glassDistortion * 100).toInt()}%", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 }
-                Slider(
+                AppSlider(
                     value = glassDistortion,
                     onValueChange = { value ->
                         glassDistortion = value
@@ -176,11 +169,6 @@ fun SettingsScreen(
                         store.liquidGlassDistortion = percent
                         onLiquidGlassDistortionChanged(percent)
                     },
-                    valueRange = 0f..1f,
-                    colors = SliderDefaults.colors(
-                        thumbColor = MaterialTheme.colorScheme.primary,
-                        activeTrackColor = MaterialTheme.colorScheme.primary,
-                    ),
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Subtle", style = MaterialTheme.typography.labelSmall, color = secondaryText)
@@ -209,7 +197,7 @@ fun SettingsScreen(
                     Text("Sleep schedule", style = MaterialTheme.typography.titleMedium, color = OnSurfaceLight)
                     Text("Pause access to selected apps overnight.", style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim)
                 }
-                Switch(checked = sleepEnabled, onCheckedChange = { store.sleepEnabled = it; changed() }, colors = SwitchDefaults.colors(checkedTrackColor = BrandViolet))
+                AppSwitch(checked = sleepEnabled, onCheckedChange = { store.sleepEnabled = it; changed() })
             }
             if (sleepEnabled) {
                 Spacer(Modifier.height(10.dp))

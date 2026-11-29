@@ -1,6 +1,7 @@
 package com.deutschlock.app.ui.theme
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -8,6 +9,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
 
 val LocalLiquidGlass = staticCompositionLocalOf { false }
 val LocalLiquidGlassAmoled = staticCompositionLocalOf { false }
@@ -18,6 +22,14 @@ private object BlockedGlassDefaults {
     const val FROST = 12
     const val DISTORTION = 68
 }
+
+private val LiquidGlassShapes = Shapes(
+    extraSmall = RoundedCornerShape(12.dp),
+    small = RoundedCornerShape(18.dp),
+    medium = RoundedCornerShape(24.dp),
+    large = RoundedCornerShape(32.dp),
+    extraLarge = RoundedCornerShape(40.dp),
+)
 
 private val DeutschLockLightColorScheme = lightColorScheme(
     primary = Color(0xFFC23A2A),
@@ -75,51 +87,48 @@ fun DeutschLockTheme(
     }
     val baseScheme = if (effectiveDark) DeutschLockDarkColorScheme else DeutschLockLightColorScheme
     val colorScheme = if (liquidGlass) {
-        if (effectiveDark) {
-            baseScheme.copy(
-                primary = Color(0xFF9CC5FF),
-                onPrimary = Color(0xFF00315F),
-                primaryContainer = Color(0xFF174A7A),
-                onPrimaryContainer = Color(0xFFD3E4FF),
-                secondary = Color(0xFF9CC5FF),
-                onSecondary = Color(0xFF00315F),
-                secondaryContainer = Color(0xFF23476C),
-                onSecondaryContainer = Color(0xFFD3E4FF),
-                background = Color.Transparent,
-                surface = Color(0xB8232A34),
-                surfaceVariant = Color(0x80323B48),
-                outline = Color(0x66FFFFFF),
-            )
-        } else {
-            baseScheme.copy(
-                primary = Color(0xFF0061A4),
-                onPrimary = Color.White,
-                primaryContainer = Color(0xFFD2E4FF),
-                onPrimaryContainer = Color(0xFF001C38),
-                secondary = Color(0xFF0061A4),
-                onSecondary = Color.White,
-                secondaryContainer = Color(0xFFD2E4FF),
-                onSecondaryContainer = Color(0xFF001C38),
-                background = Color.Transparent,
-                surface = Color(0xBFFFFFFF),
-                surfaceVariant = Color(0x99E6EDF5),
-                outline = Color(0x66FFFFFF),
-            )
-        }
+        baseScheme.copy(
+            primary = Color(0xFFA9C9FF),
+            onPrimary = Color(0xFF10233D),
+            primaryContainer = Color(0xFF29486F),
+            onPrimaryContainer = Color(0xFFD7E6FF),
+            secondary = Color(0xFFB9C9E0),
+            onSecondary = Color(0xFF202A38),
+            secondaryContainer = Color(0xFF303B4B),
+            onSecondaryContainer = Color(0xFFE0E7F1),
+            background = Color.Transparent,
+            onBackground = Color(0xFFF5F7FB),
+            surface = Color(0xB81A2029),
+            onSurface = Color(0xFFF5F7FB),
+            surfaceVariant = Color(0x80313B49),
+            onSurfaceVariant = Color(0xFFD0D8E3),
+            outline = Color(0x66FFFFFF),
+            outlineVariant = Color(0x33FFFFFF),
+            error = Color(0xFFFFB4AB),
+            onError = Color(0xFF690005),
+        )
     } else baseScheme
     val typography = if (liquidGlass) {
+        val system = FontFamily.SansSerif
         DeutschLockTypography.copy(
-            displayLarge = DeutschLockTypography.displayLarge.copy(fontFamily = FontFamily.SansSerif),
-            displayMedium = DeutschLockTypography.displayMedium.copy(fontFamily = FontFamily.SansSerif),
-            displaySmall = DeutschLockTypography.displaySmall.copy(fontFamily = FontFamily.SansSerif),
-            headlineLarge = DeutschLockTypography.headlineLarge.copy(fontFamily = FontFamily.SansSerif),
-            headlineMedium = DeutschLockTypography.headlineMedium.copy(fontFamily = FontFamily.SansSerif),
-            headlineSmall = DeutschLockTypography.headlineSmall.copy(fontFamily = FontFamily.SansSerif),
-            titleLarge = DeutschLockTypography.titleLarge.copy(fontFamily = FontFamily.SansSerif),
-            titleMedium = DeutschLockTypography.titleMedium.copy(fontFamily = FontFamily.SansSerif),
-            titleSmall = DeutschLockTypography.titleSmall.copy(fontFamily = FontFamily.SansSerif),
+            displayLarge = DeutschLockTypography.displayLarge.copy(fontFamily = system, fontWeight = FontWeight.Bold),
+            displayMedium = DeutschLockTypography.displayMedium.copy(fontFamily = system, fontWeight = FontWeight.Bold),
+            displaySmall = DeutschLockTypography.displaySmall.copy(fontFamily = system, fontWeight = FontWeight.Bold),
+            headlineLarge = DeutschLockTypography.headlineLarge.copy(fontFamily = system, fontWeight = FontWeight.Bold),
+            headlineMedium = DeutschLockTypography.headlineMedium.copy(fontFamily = system, fontWeight = FontWeight.SemiBold),
+            headlineSmall = DeutschLockTypography.headlineSmall.copy(fontFamily = system, fontWeight = FontWeight.SemiBold),
+            titleLarge = DeutschLockTypography.titleLarge.copy(fontFamily = system, fontWeight = FontWeight.SemiBold),
+            titleMedium = DeutschLockTypography.titleMedium.copy(fontFamily = system),
+            titleSmall = DeutschLockTypography.titleSmall.copy(fontFamily = system),
+            bodyLarge = DeutschLockTypography.bodyLarge.copy(fontFamily = system),
+            bodyMedium = DeutschLockTypography.bodyMedium.copy(fontFamily = system),
+            bodySmall = DeutschLockTypography.bodySmall.copy(fontFamily = system),
+            labelLarge = DeutschLockTypography.labelLarge.copy(fontFamily = system, fontWeight = FontWeight.Medium),
+            labelMedium = DeutschLockTypography.labelMedium.copy(fontFamily = system, fontWeight = FontWeight.Medium),
+            labelSmall = DeutschLockTypography.labelSmall.copy(fontFamily = system),
         )
     } else DeutschLockTypography
+    val shapes = if (liquidGlass) LiquidGlassShapes else MaterialTheme.shapes
     CompositionLocalProvider(
         LocalStatusColors provides status,
         LocalLiquidGlass provides liquidGlass,
@@ -130,6 +139,7 @@ fun DeutschLockTheme(
         MaterialTheme(
             colorScheme = colorScheme,
             typography = typography,
+            shapes = shapes,
             content = content,
         )
     }

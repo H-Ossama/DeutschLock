@@ -12,6 +12,19 @@ The visual references for this direction were SimpMusic's content-aware floating
 
 Treat these as material and behavior references. Preserve the target app's navigation destinations, content, accessibility, and existing theme option.
 
+## Apple design principles applied
+
+Apple's [adoption guidance](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass) describes Liquid Glass as a distinct functional layer for navigation and controls, with content remaining the focus underneath. It recommends using standard platform controls, limiting custom glass backgrounds, using system colors with light/dark and contrast variants, and checking accessibility settings that reduce transparency or motion. It also calls for rounded, visually related control shapes, readable scrolling content beneath bars, and accessible labels for icon-only actions.
+
+Apply those principles to the target platform rather than copying iOS APIs literally:
+
+- Keep the glass effect concentrated on navigation and the controls that need it. Let page content remain mostly flat and readable; don't turn every card or row into a glass pane.
+- Prefer platform button, switch, slider, segmented-choice, and text components. Tune their shared theme tokens instead of rebuilding each control as a custom graphic.
+- Give controls a consistent rounded shape that relates to its containing capsule/surface. Let a slider thumb visibly become a brighter, slightly larger glass pill while it is being dragged, then return to its resting shape.
+- Use system semantic colors with explicit light/dark and contrast treatment. Keep labels readable over scroll content and respect reduced-transparency/reduced-motion preferences where the platform exposes them.
+- Use one coherent, semantic icon set and provide accessibility labels for icon-only actions. Keep section titles in normal title case in Liquid Glass mode.
+- On iOS, prefer the system Liquid Glass APIs and standard controls so the OS can handle overlap, focus, material behavior, and accessibility adjustments. Custom effects belong only on controls without an equivalent system component.
+
 ## Overall theme
 
 - Add Liquid Glass as a persistent, optional appearance alongside the app's existing light and dark themes.

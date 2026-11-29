@@ -39,8 +39,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -67,6 +65,7 @@ import com.deutschlock.app.data.BlockedAppsStore
 import com.deutschlock.app.data.UnlockManager
 import com.deutschlock.app.sleep.SleepLogic
 import com.deutschlock.app.ui.theme.BackgroundDark
+import com.deutschlock.app.ui.theme.AppSwitch
 import com.deutschlock.app.ui.theme.BrandViolet
 import com.deutschlock.app.ui.theme.Hairline
 import com.deutschlock.app.ui.theme.OnSurfaceDim
@@ -405,7 +404,7 @@ private fun SleepModeSection(store: BlockedAppsStore, refreshTick: Int, onChange
             Text("Sleep hours", style = MaterialTheme.typography.titleMedium, color = OnSurfaceLight)
             Text(if (enabled) "${SleepLogic.formatTime(start)} to ${SleepLogic.formatTime(end)} · quizzes paused" else "Optional quiet hours, with quizzes paused", style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
         }
-        Switch(checked = enabled, onCheckedChange = { store.sleepEnabled = it; onChanged() }, colors = SwitchDefaults.colors(checkedTrackColor = BrandViolet))
+        AppSwitch(checked = enabled, onCheckedChange = { store.sleepEnabled = it; onChanged() })
     }
     AnimatedVisibility(
         visible = enabled,

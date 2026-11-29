@@ -146,15 +146,24 @@ class MainActivity : ComponentActivity() {
                 var screen by remember { mutableStateOf(Screen.Home) }
                 BackHandler(enabled = screen != Screen.Home) { screen = Screen.Home }
                 val expanded = LocalConfiguration.current.screenWidthDp >= 600
-                val destinations = listOf(
-                    Screen.Home to Icons.Filled.Home,
-                    Screen.PickApps to Icons.Filled.Apps,
-                    Screen.Limits to Icons.Filled.Tune,
-                    Screen.Stats to Icons.Filled.BarChart,
-                    Screen.Settings to Icons.Filled.Settings,
-                )
-
                 val glassEnabled = LocalLiquidGlass.current
+                val destinations = if (glassEnabled) {
+                    listOf(
+                        Screen.Home to Icons.Rounded.Home,
+                        Screen.PickApps to Icons.Rounded.Apps,
+                        Screen.Limits to Icons.Rounded.Tune,
+                        Screen.Stats to Icons.Rounded.BarChart,
+                        Screen.Settings to Icons.Rounded.Settings,
+                    )
+                } else {
+                    listOf(
+                        Screen.Home to Icons.Filled.Home,
+                        Screen.PickApps to Icons.Filled.Apps,
+                        Screen.Limits to Icons.Filled.Tune,
+                        Screen.Stats to Icons.Filled.BarChart,
+                        Screen.Settings to Icons.Filled.Settings,
+                    )
+                }
                 val amoledEnabled = LocalLiquidGlassAmoled.current
                 val glassFrost = LocalLiquidGlassFrost.current
                 val glassDistortion = LocalLiquidGlassDistortion.current
