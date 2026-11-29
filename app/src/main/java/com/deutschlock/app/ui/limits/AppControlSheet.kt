@@ -8,6 +8,10 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,9 +54,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.DisposableEffect
@@ -60,8 +66,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -71,10 +79,15 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.deutschlock.app.data.BlockedAppsStore
+import com.deutschlock.app.lock.SplitScheduleLogic
+import com.deutschlock.app.sleep.SleepLogic
 import com.deutschlock.app.ui.theme.Hairline
 import com.deutschlock.app.util.rememberAppIcon
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import kotlin.math.abs
 
 private val EditorSurface = Color(0xFF1C1C1E)
@@ -104,11 +117,18 @@ fun AppControlSheet(
         }
     }
     val icon = rememberAppIcon(packageName)
+    val initialSplitCount = remember(packageName) { store.dailyLimitSplits(packageName) }
     val initialAllowance = remember(packageName) {
         store.dailyLimitMinutes(packageName).coerceIn(BlockedAppsStore.MIN_LIMIT_MINUTES, BlockedAppsStore.MAX_LIMIT_MINUTES)
             .let { (it / BlockedAppsStore.LIMIT_STEP_MINUTES) * BlockedAppsStore.LIMIT_STEP_MINUTES }
     }
     var allowance by remember(packageName) { mutableIntStateOf(initialAllowance) }
+    var splitCount by remember(packageName) { mutableIntStateOf(initialSplitCount) }
+    val recommendedSplits = SplitScheduleLogic.recommendedSplits(packageName, allowance)
+    val activeStart = store.sleepEndMinutes
+    val activeEnd = store.sleepStartMinutes
+    val splitSpacing = SplitScheduleLogic.windowSpacingMinutes(splitCount, activeStart, activeEnd)
+    val windowAllowance = (allowance + splitCount - 1) / splitCount
     var alertMinutes by remember(packageName) { mutableIntStateOf(store.limitAlertMinutes(packageName)) }
     var blockingEnabled by remember(packageName) { mutableStateOf(packageName in store.blockedPackages) }
     var alertPermissionDenied by remember { mutableStateOf(false) }
@@ -188,6 +208,7 @@ fun AppControlSheet(
                     val normalizedAlert = availableAlerts.minByOrNull { abs(it - alertMinutes) } ?: DEFAULT_ALERT_MINUTES
                     val alerts = if (alertMinutes > 0 && !notificationsUnavailable) normalizedAlert else 0
                     store.setDailyLimitMinutes(packageName, allowance)
+                    store.setDailyLimitSplits(packageName, splitCount.coerceAtMost(allowance))
                     store.setLimitAlertMinutes(packageName, alerts)
                     store.blockedPackages = if (blockingEnabled) {
                         store.blockedPackages + packageName
@@ -270,6 +291,53 @@ fun AppControlSheet(
                     Text("min", style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.SansSerif), color = EditorSecondary)
                     Spacer(Modifier.size(12.dp))
                 }
+            }
+
+            Text("Spread access through the day", style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.SansSerif), color = EditorText, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 18.dp))
+            Text(
+                "Keep the same daily cap, with longer breaks between sessions.",
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.SansSerif),
+                color = EditorSecondary,
+                modifier = Modifier.padding(top = 3.dp),
+            )
+            EditorGroupCard {
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f).padding(end = 4.dp)) {
+                        Text(if (splitCount == 1) "All at once" else "$splitCount daily splits", style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.SansSerif), color = EditorText)
+                        Text(
+                            if (splitCount == 1) "Your full daily allowance is available together."
+                            else "Up to $windowAllowance min per window · about ${formatDuration(splitSpacing)} apart.",
+                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.SansSerif),
+                            color = EditorSecondary,
+                        )
+                    }
+                    TextButton(onClick = { splitCount = recommendedSplits }) {
+                        Text(if (SplitScheduleLogic.isSocialApp(packageName)) "Social pick · $recommendedSplits" else "Suggested · $recommendedSplits", color = EditorOrange)
+                    }
+                }
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    (1..SplitScheduleLogic.MAX_SPLITS).filter { it <= allowance }.forEach { splits ->
+                        FilterChip(
+                            selected = splitCount == splits,
+                            onClick = { splitCount = splits },
+                            label = { Text(if (splits == 1) "All" else "${splits}×", style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.SansSerif)) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = EditorOrange.copy(alpha = 0.20f),
+                                selectedLabelColor = EditorOrange,
+                                labelColor = EditorSecondary,
+                            ),
+                        )
+                    }
+                }
+                Text(
+                    "Windows run ${SleepLogic.formatTime(activeStart)}–${SleepLogic.formatTime(activeEnd)}. Unused window time expires; the daily cap stays ${formatAllowance(allowance)}.",
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.SansSerif),
+                    color = EditorSecondary,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
+                )
             }
 
             EditorGroupCard {
@@ -490,6 +558,16 @@ private fun allowedAlertMinutes(allowance: Int): List<Int> =
     listOf(1, 5, 10, 15).filter { it < allowance }.ifEmpty { listOf(1) }
 
 private fun formatAllowance(minutes: Int): String {
+    val hours = minutes / 60
+    val remainder = minutes % 60
+    return when {
+        hours == 0 -> "$remainder min"
+        remainder == 0 -> "$hours hr"
+        else -> "$hours hr $remainder min"
+    }
+}
+
+private fun formatDuration(minutes: Int): String {
     val hours = minutes / 60
     val remainder = minutes % 60
     return when {

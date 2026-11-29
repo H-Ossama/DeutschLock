@@ -65,12 +65,24 @@ class LockScreenAccessibilityService : AccessibilityService() {
         // During sleep hours a quiz unlock does not open the app.
         val unlocked = !sleeping && unlocks.isUnlocked(pkg)
         val used = UsageTracker.minutesUsedToday(this, pkg)
+        val dailyLimit = store.dailyLimitMinutes(pkg)
+        val splitCount = store.dailyLimitSplits(pkg)
+        val nowMillis = System.currentTimeMillis()
+        val activeStart = store.sleepEndMinutes
+        val activeEnd = store.sleepStartMinutes
+        val window = SplitScheduleLogic.currentWindow(dailyLimit, splitCount, nowMillis, activeStart, activeEnd)
+        val usedInWindow = if (window != null) UsageTracker.minutesUsedBetween(this, pkg, window.startAtMillis, window.endAtMillis) else 0
+        val splitPause = !sleeping && !unlocked && splitCount > 1 && used < dailyLimit &&
+            (window == null || usedInWindow >= window.allowanceMinutes)
+        val nextWindowAt = if (splitPause) {
+            SplitScheduleLogic.nextWindowAtMillis(nowMillis, splitCount, activeStart, activeEnd)
+        } else 0L
         AppLimitAlertNotifier.notifyIfNeeded(
             context = this,
             store = store,
             packageName = pkg,
             usedMinutes = used,
-            limitMinutes = store.dailyLimitMinutes(pkg),
+            limitMinutes = dailyLimit,
             isSleeping = sleeping,
             isUnlocked = unlocked,
         )
@@ -80,11 +92,11 @@ class LockScreenAccessibilityService : AccessibilityService() {
             blockedPackages = store.blockedPackages,
             isUnlocked = unlocked,
             usedMinutes = used,
-            limitMinutes = store.dailyLimitMinutes(pkg),
+            limitMinutes = dailyLimit,
             isSleeping = sleeping,
         )
-        if (lock) {
-            showLock(pkg)
+        if (lock || splitPause) {
+            showLock(pkg, splitPause, nextWindowAt, used >= dailyLimit)
         }
     }
 
@@ -100,10 +112,13 @@ class LockScreenAccessibilityService : AccessibilityService() {
         )
     }
 
-    private fun showLock(packageName: String) {
+    private fun showLock(packageName: String, splitPause: Boolean, nextWindowAt: Long, dailyLimitReached: Boolean) {
         val intent = Intent(this, LockActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
             .putExtra(LockActivity.EXTRA_LOCKED_PACKAGE, packageName)
+            .putExtra(LockActivity.EXTRA_SPLIT_PAUSE, splitPause)
+            .putExtra(LockActivity.EXTRA_SPLIT_RESUME_AT, nextWindowAt)
+            .putExtra(LockActivity.EXTRA_DAILY_LIMIT_REACHED, dailyLimitReached)
         startActivity(intent)
     }
 

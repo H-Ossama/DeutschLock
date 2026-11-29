@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -76,6 +77,10 @@ fun LimitsScreen(
                     Text("Daily limits", style = MaterialTheme.typography.headlineSmall, color = OnSurfaceLight)
                     Text("Choose a daily allowance for each app", style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim)
                 }
+                TextButton(onClick = onPickApps) {
+                    Icon(Icons.Rounded.Add, contentDescription = null, tint = BrandViolet)
+                    Text("Add app", color = BrandViolet)
+                }
                 TextButton(onClick = onDone) { Text("Done", color = BrandViolet) }
             }
             Hairline()
@@ -96,6 +101,7 @@ fun LimitsScreen(
             ) {
                 items(blocked, key = { it }) { packageName ->
                     val limit = store.dailyLimitMinutes(packageName)
+                    val splitCount = store.dailyLimitSplits(packageName)
                     val alertMinutes = store.limitAlertMinutes(packageName)
                     val usedToday = remember(packageName, appControlsRevision) { UsageTracker.minutesUsedToday(context, packageName) }
                     val over = UsageDisplay.isOver(usedToday, limit)
@@ -113,7 +119,11 @@ fun LimitsScreen(
                         Column(Modifier.weight(1f)) {
                             Text(labelFor(packageName), style = MaterialTheme.typography.titleMedium, color = OnSurfaceLight)
                             Text(
-                                if (over) "$usedToday min used · over allowance" else "$usedToday min used today",
+                                when {
+                                    over -> "$usedToday min used · over allowance"
+                                    splitCount > 1 -> "$usedToday min used · $splitCount access windows"
+                                    else -> "$usedToday min used today"
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (over) TimerRed else OnSurfaceDim,
                             )
@@ -133,7 +143,7 @@ fun LimitsScreen(
                     Hairline()
                 }
             }
-            if (blocked.size <= 1) {
+            if (blocked.isEmpty()) {
                 Spacer(Modifier.height(10.dp))
                 Hairline()
                 Row(

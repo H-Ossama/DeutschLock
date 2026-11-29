@@ -58,6 +58,34 @@ object UsageTracker {
         return (totalMillis / 60_000L).toInt()
     }
 
+    /** Foreground minutes inside the current split window, counted from local midnight. */
+    fun minutesUsedBetween(context: Context, packageName: String, startMillis: Long, endMillis: Long): Int {
+        if (!hasUsageAccess(context) || endMillis <= startMillis) return 0
+        val startOfDay = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val now = System.currentTimeMillis().coerceAtMost(endMillis)
+        val intervalStart = startMillis.coerceAtLeast(startOfDay)
+        if (intervalStart >= now) return 0
+        val usm = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+        val events = usm.queryEvents(startOfDay, now)
+        val event = UsageEvents.Event()
+        val points = mutableListOf<UsageMath.Point>()
+        while (events.hasNextEvent()) {
+            events.getNextEvent(event)
+            if (event.packageName != packageName) continue
+            if (event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND ||
+                event.eventType == UsageEvents.Event.MOVE_TO_BACKGROUND
+            ) {
+                points.add(UsageMath.Point(event.eventType, event.timeStamp))
+            }
+        }
+        return (UsageMath.foregroundMillisBetween(points, intervalStart, now) / 60_000L).toInt()
+    }
+
     /**
      * Per-day foreground minutes for [packageName] over the last [days] days,
      * keyed by local day ("yyyy-MM-dd"). Uses daily aggregated stats, which

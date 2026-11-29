@@ -13,9 +13,22 @@ class BlockedAppsStore(context: Context) {
 
     fun dailyLimitMinutes(packageName: String): Int =
         prefs.getInt(KEY_LIMIT_PREFIX + packageName, DEFAULT_LIMIT_MINUTES)
+            .coerceIn(MIN_LIMIT_MINUTES, MAX_LIMIT_MINUTES)
 
     fun setDailyLimitMinutes(packageName: String, minutes: Int) {
-        prefs.edit().putInt(KEY_LIMIT_PREFIX + packageName, minutes).apply()
+        prefs.edit().putInt(KEY_LIMIT_PREFIX + packageName, minutes.coerceIn(MIN_LIMIT_MINUTES, MAX_LIMIT_MINUTES)).apply()
+    }
+
+    /** Number of scheduled access windows for this app's daily allowance. */
+    fun dailyLimitSplits(packageName: String): Int =
+        prefs.getInt(KEY_SPLITS_PREFIX + packageName, 1)
+            .coerceIn(1, com.deutschlock.app.lock.SplitScheduleLogic.MAX_SPLITS)
+
+    fun setDailyLimitSplits(packageName: String, splits: Int) {
+        prefs.edit().putInt(
+            KEY_SPLITS_PREFIX + packageName,
+            splits.coerceIn(1, com.deutschlock.app.lock.SplitScheduleLogic.MAX_SPLITS),
+        ).apply()
     }
 
     /** Minutes remaining when the per-app limit warning should be sent; zero disables it. */
@@ -79,6 +92,7 @@ class BlockedAppsStore(context: Context) {
     companion object {
         private const val KEY_BLOCKED = "blocked_packages"
         private const val KEY_LIMIT_PREFIX = "limit_"
+        private const val KEY_SPLITS_PREFIX = "limit_splits_"
         private const val KEY_LIMIT_ALERT_PREFIX = "limit_alert_"
         private const val KEY_LIMIT_ALERT_SENT_PREFIX = "limit_alert_sent_"
         private const val KEY_QUIZ_LEVEL = "quiz_level"
@@ -92,10 +106,10 @@ class BlockedAppsStore(context: Context) {
         private const val KEY_SLEEP_END = "sleep_end"
         const val DEFAULT_LIMIT_MINUTES = 60
         const val MIN_LIMIT_MINUTES = 15
-        const val MAX_LIMIT_MINUTES = 240
+        const val MAX_LIMIT_MINUTES = 419
         const val LIMIT_STEP_MINUTES = 15
         const val DEFAULT_LIMIT_ALERT_MINUTES = 0
-        const val MAX_LIMIT_ALERT_MINUTES = 60
+        const val MAX_LIMIT_ALERT_MINUTES = 20
         const val LEVEL_A1 = "A1"
         const val LEVEL_A2 = "A2"
         const val LEVEL_MIX = "MIX"

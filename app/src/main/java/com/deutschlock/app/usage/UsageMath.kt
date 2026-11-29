@@ -44,4 +44,32 @@ object UsageMath {
         }
         return total
     }
+
+    /** Foreground milliseconds clipped to an arbitrary interval. */
+    fun foregroundMillisBetween(points: List<Point>, start: Long, end: Long): Long {
+        if (end <= start) return 0L
+        var foreground = false
+        var sessionStart = start
+        var total = 0L
+        for (point in points.sortedBy { it.timeMs }) {
+            if (point.timeMs <= start) {
+                foreground = point.type == MOVE_TO_FOREGROUND
+                sessionStart = start
+                continue
+            }
+            if (point.timeMs > end) break
+            when (point.type) {
+                MOVE_TO_FOREGROUND -> if (!foreground) {
+                    foreground = true
+                    sessionStart = point.timeMs
+                }
+                MOVE_TO_BACKGROUND -> if (foreground) {
+                    total += point.timeMs - sessionStart
+                    foreground = false
+                }
+            }
+        }
+        if (foreground) total += end - sessionStart
+        return total
+    }
 }

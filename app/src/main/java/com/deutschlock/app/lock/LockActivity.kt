@@ -42,6 +42,9 @@ class LockActivity : ComponentActivity() {
     private val lockedPackage = mutableStateOf("")
     private val sleepMode = mutableStateOf(false)
     private val sleepEndLabel = mutableStateOf("")
+    private val splitPause = mutableStateOf(false)
+    private val splitResumeAtMillis = mutableLongStateOf(0L)
+    private val dailyLimitReached = mutableStateOf(false)
     private val quickPeekUsesLeft = mutableIntStateOf(QuickPeekLogic.MAX_USES_PER_DAY)
     private val quickPeekCooldownSeconds = mutableLongStateOf(0L)
 
@@ -50,6 +53,7 @@ class LockActivity : ComponentActivity() {
         friction = FrictionManager(this)
         quickPeeks = QuickPeekManager(this)
         lockedPackage.value = intent.getStringExtra(EXTRA_LOCKED_PACKAGE).orEmpty()
+        readSplitState(intent)
         refreshFriction()
         setContent {
             val store = com.deutschlock.app.data.BlockedAppsStore(this)
@@ -81,6 +85,9 @@ class LockActivity : ComponentActivity() {
                     triesLeft = triesLeft.intValue,
                     sleepMode = sleepMode.value,
                     sleepEndLabel = sleepEndLabel.value,
+                    splitPause = splitPause.value,
+                    splitResumeAtMillis = splitResumeAtMillis.longValue,
+                    dailyLimitReached = dailyLimitReached.value,
                     quickPeekUsesLeft = quickPeekUsesLeft.intValue,
                     quickPeekCooldownSeconds = quickPeekCooldownSeconds.longValue,
                     onTakeQuiz = {
@@ -101,6 +108,7 @@ class LockActivity : ComponentActivity() {
                         }
                     },
                     onRefreshQuickPeek = { refreshQuickPeek() },
+                    onResumeApp = { openLockedApp(lockedPackage.value) },
                     onGoHome = {
                         val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                         startActivity(home)
@@ -120,7 +128,14 @@ class LockActivity : ComponentActivity() {
         if (packageName.isNotEmpty()) {
             lockedPackage.value = packageName
         }
+        readSplitState(intent)
         refreshFriction()
+    }
+
+    private fun readSplitState(intent: Intent) {
+        splitPause.value = intent.getBooleanExtra(EXTRA_SPLIT_PAUSE, false)
+        splitResumeAtMillis.longValue = intent.getLongExtra(EXTRA_SPLIT_RESUME_AT, 0L)
+        dailyLimitReached.value = intent.getBooleanExtra(EXTRA_DAILY_LIMIT_REACHED, false)
     }
 
     override fun onResume() {
@@ -168,5 +183,8 @@ class LockActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_LOCKED_PACKAGE = "locked_package"
+        const val EXTRA_SPLIT_PAUSE = "split_pause"
+        const val EXTRA_SPLIT_RESUME_AT = "split_resume_at"
+        const val EXTRA_DAILY_LIMIT_REACHED = "daily_limit_reached"
     }
 }

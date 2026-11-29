@@ -44,6 +44,9 @@ import com.deutschlock.app.ui.theme.LocalLiquidGlass
 import com.deutschlock.app.data.QuickPeekLogic
 import com.deutschlock.app.data.FrictionLogic
 import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * Full-screen lock over a blocked app.
@@ -58,12 +61,16 @@ fun LockScreen(
     triesLeft: Int,
     sleepMode: Boolean = false,
     sleepEndLabel: String = "",
+    splitPause: Boolean = false,
+    splitResumeAtMillis: Long = 0L,
+    dailyLimitReached: Boolean = false,
     previewMode: Boolean = false,
     quickPeekUsesLeft: Int = QuickPeekLogic.MAX_USES_PER_DAY,
     quickPeekCooldownSeconds: Long = 0L,
     onTakeQuiz: () -> Unit,
     onQuickPeek: () -> Unit = {},
     onRefreshQuickPeek: () -> Unit = {},
+    onResumeApp: () -> Unit = {},
     onGoHome: () -> Unit,
 ) {
     val appLabel = rememberAppLabel(lockedPackage)
@@ -77,6 +84,7 @@ fun LockScreen(
         }
     }
     var quickPeekWait by remember { mutableLongStateOf(quickPeekCooldownSeconds) }
+    var splitWait by remember { mutableLongStateOf(0L) }
     var quickPeekPreviewed by remember { mutableStateOf(false) }
     LaunchedEffect(quickPeekCooldownSeconds) {
         var r = quickPeekCooldownSeconds
@@ -85,6 +93,17 @@ fun LockScreen(
             delay(1000)
             r--
             quickPeekWait = r
+        }
+    }
+    LaunchedEffect(splitPause, splitResumeAtMillis) {
+        var seconds = if (splitPause && splitResumeAtMillis > 0L) {
+            ((splitResumeAtMillis - System.currentTimeMillis() + 999L) / 1000L).coerceAtLeast(0L)
+        } else 0L
+        splitWait = seconds
+        while (seconds > 0L) {
+            delay(1000L)
+            seconds = ((splitResumeAtMillis - System.currentTimeMillis() + 999L) / 1000L).coerceAtLeast(0L)
+            splitWait = seconds
         }
     }
     LaunchedEffect(previewMode, sleepMode) {
@@ -126,7 +145,7 @@ fun LockScreen(
                 Spacer(Modifier.height(6.dp))
                 Text("Preview only · no app limit changed", style = MaterialTheme.typography.labelMedium, color = BrandViolet)
             } else {
-                RulingLabel("01", if (sleepMode) "Quiet hours" else "Daily limit")
+                RulingLabel("01", when { sleepMode -> "Quiet hours"; splitPause -> "Access window"; else -> "Daily limit" })
             }
             Spacer(Modifier.height(18.dp))
             Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
@@ -136,7 +155,7 @@ fun LockScreen(
             }
             Spacer(Modifier.height(14.dp))
             Text(
-                text = if (sleepMode) "Sleep mode" else "Time's up",
+                text = when { sleepMode -> "Sleep mode"; splitPause -> "Take a break"; else -> "Time's up" },
                 style = MaterialTheme.typography.headlineMedium,
                 color = com.deutschlock.app.ui.theme.OnSurfaceLight,
             )
@@ -148,6 +167,13 @@ fun LockScreen(
             Text(
                 text = if (sleepMode) {
                     "$appLabel stays locked until $sleepEndLabel.\nNo quizzes now - get some rest."
+                } else if (splitPause && !dailyLimitReached) {
+                    if (splitWait > 0L) {
+                        val nextTime = SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date(splitResumeAtMillis))
+                        "This access window is complete. Your next one opens at $nextTime (${formatSplitWait(splitWait)})."
+                    } else {
+                        "Your next access window is ready. Continue when you’re ready."
+                    }
                 } else {
                     "$appLabel hit its daily limit.\nPass a short German quiz for 15 more minutes."
                 },
@@ -175,6 +201,16 @@ fun LockScreen(
                     )
                 }
                 Spacer(Modifier.height(8.dp))
+                if (splitPause && !dailyLimitReached && splitWait == 0L) {
+                    Button(
+                        onClick = onResumeApp,
+                        colors = ButtonDefaults.buttonColors(containerColor = BrandViolet, contentColor = androidx.compose.ui.graphics.Color.White),
+                        shape = MaterialTheme.shapes.medium,
+                    ) {
+                        Text("Continue to $appLabel", modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = MaterialTheme.typography.titleMedium)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
                 Text(
                     text = "$triesLeft of ${FrictionLogic.MAX_TRIES_PER_HOUR} quiz tries left this hour",
                     style = MaterialTheme.typography.bodySmall,
@@ -230,6 +266,13 @@ private fun formatCountdown(seconds: Long): String {
     val m = seconds / 60
     val s = seconds % 60
     return "%d:%02d".format(m, s)
+}
+
+private fun formatSplitWait(seconds: Long): String {
+    val totalMinutes = (seconds + 59L) / 60L
+    val hours = totalMinutes / 60L
+    val minutes = totalMinutes % 60L
+    return if (hours > 0) "${hours}h ${minutes}m" else "${totalMinutes}m"
 }
 
 private fun formatQuickPeekWait(seconds: Long): String {
