@@ -82,6 +82,7 @@ import com.deutschlock.app.data.BlockedAppsStore
 import com.deutschlock.app.lock.SplitScheduleLogic
 import com.deutschlock.app.sleep.SleepLogic
 import com.deutschlock.app.ui.theme.Hairline
+import com.deutschlock.app.ui.theme.LocalStatusColors
 import com.deutschlock.app.util.rememberAppIcon
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.collect
@@ -90,13 +91,13 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import kotlin.math.abs
 
-private val EditorSurface = Color(0xFF1C1C1E)
-private val EditorGroup = Color(0xFF2C2C2E)
-private val EditorRule = Color(0xFF3A3A3C)
-private val EditorText = Color(0xFFF5F5F7)
-private val EditorSecondary = Color(0xFFAEAEB2)
-private val EditorOrange = Color(0xFFFF9F0A)
-private val EditorGreen = Color(0xFF30D158)
+private val EditorSurface: Color @Composable get() = MaterialTheme.colorScheme.surface
+private val EditorGroup: Color @Composable get() = MaterialTheme.colorScheme.surfaceVariant
+private val EditorRule: Color @Composable get() = MaterialTheme.colorScheme.outlineVariant
+private val EditorText: Color @Composable get() = MaterialTheme.colorScheme.onSurface
+private val EditorSecondary: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+private val EditorOrange: Color @Composable get() = MaterialTheme.colorScheme.primary
+private val EditorGreen: Color @Composable get() = LocalStatusColors.current.success
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
