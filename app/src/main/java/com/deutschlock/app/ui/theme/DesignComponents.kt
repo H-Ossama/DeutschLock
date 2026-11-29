@@ -45,7 +45,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -60,10 +59,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kyant.backdrop.drawBackdrop
-import com.kyant.backdrop.effects.blur
-import com.kyant.backdrop.effects.lens
-import com.kyant.backdrop.effects.vibrancy
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
@@ -187,7 +182,6 @@ fun AppSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     LaunchedEffect(checked, isDragging) {
         if (!isDragging) dragPositionPx = if (checked) travelPx else 0f
     }
-    val backdrop = LocalLiquidGlassBackdrop.current
     val trackFill = if (checked) {
         MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
     } else {
@@ -204,22 +198,15 @@ fun AppSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
                 onValueChange = onCheckedChange,
             ),
     ) {
-        val trackModifier = Modifier.align(Alignment.Center).size(width = 58.dp, height = 36.dp).then(
-            if (backdrop != null) {
-                Modifier.drawBackdrop(
-                    backdrop = backdrop,
-                    shape = { trackShape },
-                    effects = {
-                        blur(3f)
-                        vibrancy()
-                        lens(refractionHeight = 8f, refractionAmount = 10f, depthEffect = true)
-                    },
-                    onDrawSurface = { drawRect(trackFill) },
-                )
-            } else {
-                Modifier.clip(trackShape).background(trackFill)
-            },
-        )
+        val trackModifier = Modifier
+            .align(Alignment.Center)
+            .size(width = 58.dp, height = 36.dp)
+            .clip(trackShape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = 0.34f), trackFill, trackFill.copy(alpha = 0.72f)),
+                ),
+            )
         Box(
             trackModifier.border(
                 width = 1.dp,
@@ -240,21 +227,14 @@ fun AppSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
                 scaleY = if (isDragging) 1.08f else 1f
             }
             .size(thumbWidth, thumbHeight)
-            .then(
-                if (backdrop != null) {
-                    Modifier.drawBackdrop(
-                        backdrop = backdrop,
-                        shape = { thumbShape },
-                        effects = {
-                            blur(1.5f)
-                            vibrancy()
-                            lens(refractionHeight = 10f, refractionAmount = 12f, depthEffect = true)
-                        },
-                        onDrawSurface = { drawRect(Color.White.copy(alpha = if (isDragging) 0.42f else 0.58f)) },
-                    )
-                } else {
-                    Modifier.clip(thumbShape).background(Color.White.copy(alpha = 0.76f))
-                },
+            .clip(thumbShape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        Color.White.copy(alpha = if (isDragging) 0.78f else 0.88f),
+                        Color.White.copy(alpha = if (isDragging) 0.42f else 0.62f),
+                    ),
+                ),
             )
             .border(1.dp, Color.White.copy(alpha = 0.92f), thumbShape)
             .draggable(
@@ -289,7 +269,6 @@ fun AppSlider(
         activeTrackColor = MaterialTheme.colorScheme.primary,
         inactiveTrackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.28f),
     )
-    val backdrop = LocalLiquidGlassBackdrop.current
     Slider(
         value = value,
         onValueChange = onValueChange,
@@ -301,27 +280,11 @@ fun AppSlider(
                 Modifier
                     .size(thumbWidth, thumbHeight)
                     .graphicsLayer { alpha = if (isDragging) 0.98f else 0.94f }
-                    .then(
-                        if (backdrop != null) {
-                            Modifier.drawBackdrop(
-                                backdrop = backdrop,
-                                shape = { RoundedCornerShape(percent = 50) },
-                                effects = {
-                                    blur(1.5f)
-                                    vibrancy()
-                                    lens(refractionHeight = 10f, refractionAmount = 12f, depthEffect = true)
-                                },
-                                onDrawSurface = {
-                                    drawRect(Color.White.copy(alpha = if (isDragging) 0.34f else 0.50f))
-                                },
-                            )
-                        } else {
-                            Modifier.clip(RoundedCornerShape(percent = 50)).background(
-                                Brush.verticalGradient(
-                                    listOf(Color.White.copy(alpha = 0.88f), MaterialTheme.colorScheme.primary.copy(alpha = 0.62f)),
-                                ),
-                            )
-                        },
+                    .clip(RoundedCornerShape(percent = 50))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.88f), MaterialTheme.colorScheme.primary.copy(alpha = 0.62f)),
+                        ),
                     )
                     .border(1.dp, Color.White.copy(alpha = 0.82f), RoundedCornerShape(percent = 50)),
             )
