@@ -1,5 +1,6 @@
 package com.deutschlock.app.ui.theme
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -12,9 +13,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
+import com.kyant.backdrop.backdrops.LayerBackdrop
 
 val LocalLiquidGlass = staticCompositionLocalOf { false }
 val LocalLiquidGlassAmoled = staticCompositionLocalOf { false }
+val LocalLiquidGlassBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
 val LocalLiquidGlassFrost = staticCompositionLocalOf { BlockedGlassDefaults.FROST }
 val LocalLiquidGlassDistortion = staticCompositionLocalOf { BlockedGlassDefaults.DISTORTION }
 
@@ -163,7 +166,15 @@ fun DeutschLockTheme(
             colorScheme = colorScheme,
             typography = typography,
             shapes = shapes,
-            content = content,
-        )
+        ) {
+            if (liquidGlass) {
+                CompositionLocalProvider(
+                    LocalIndication provides LiquidGlassPressIndication(colorScheme.primary),
+                    content = content,
+                )
+            } else {
+                content()
+            }
+        }
     }
 }

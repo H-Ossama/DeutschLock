@@ -56,6 +56,7 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -101,6 +102,7 @@ import com.deutschlock.app.ui.theme.DeutschLockTheme
 import com.deutschlock.app.ui.theme.Hairline
 import com.deutschlock.app.ui.theme.LiquidGlassBackdrop
 import com.deutschlock.app.ui.theme.LocalLiquidGlass
+import com.deutschlock.app.ui.theme.LocalLiquidGlassBackdrop
 import com.deutschlock.app.ui.theme.LocalLiquidGlassAmoled
 import com.deutschlock.app.ui.theme.LocalLiquidGlassFrost
 import com.deutschlock.app.ui.theme.LocalLiquidGlassDistortion
@@ -161,6 +163,7 @@ class MainActivity : ComponentActivity() {
                 val glassFrost = LocalLiquidGlassFrost.current
                 val glassDistortion = LocalLiquidGlassDistortion.current
                 val backdrop = rememberLayerBackdrop()
+                CompositionLocalProvider(LocalLiquidGlassBackdrop provides backdrop) {
                 Box(Modifier.fillMaxSize()) {
                     Box(Modifier.fillMaxSize().layerBackdrop(backdrop)) {
                     if (glassEnabled) LiquidGlassBackdrop(dark = amoledEnabled)
@@ -308,6 +311,7 @@ class MainActivity : ComponentActivity() {
                             onSelect = { screen = it },
                         )
                     }
+                }
                 }
             }
         }

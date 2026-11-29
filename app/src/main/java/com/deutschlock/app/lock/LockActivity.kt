@@ -11,6 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.core.view.WindowCompat
 import com.deutschlock.app.data.FrictionManager
 import com.deutschlock.app.data.QuickPeekManager
 import com.deutschlock.app.data.QuickPeekLogic
@@ -19,7 +22,11 @@ import com.deutschlock.app.ui.lock.LockScreen
 import com.deutschlock.app.ui.theme.DeutschLockTheme
 import com.deutschlock.app.ui.theme.LiquidGlassBackdrop
 import com.deutschlock.app.ui.theme.LocalLiquidGlass
+import com.deutschlock.app.ui.theme.LocalLiquidGlassAmoled
+import com.deutschlock.app.ui.theme.LocalLiquidGlassBackdrop
 import com.deutschlock.app.ui.theme.BackgroundDark
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 
 /**
  * Full-screen lock shown over a blocked app. Back stays inside the lock.
@@ -53,10 +60,22 @@ class LockActivity : ComponentActivity() {
                 glassFrost = store.liquidGlassFrost,
                 glassDistortion = store.liquidGlassDistortion,
             ) {
-                Box(Modifier.fillMaxSize()) {
-                    if (LocalLiquidGlass.current) LiquidGlassBackdrop(dark = store.darkTheme)
-                    Box(Modifier.fillMaxSize().background(if (LocalLiquidGlass.current) androidx.compose.ui.graphics.Color.Transparent else BackgroundDark))
-                    LockScreen(
+                SideEffect {
+                    val isDarkCanvas = if (store.liquidGlassTheme) store.liquidGlassAmoled else store.darkTheme
+                    WindowCompat.getInsetsController(window, window.decorView).apply {
+                        isAppearanceLightStatusBars = !isDarkCanvas
+                        isAppearanceLightNavigationBars = !isDarkCanvas
+                    }
+                }
+                val backdrop = rememberLayerBackdrop()
+                CompositionLocalProvider(LocalLiquidGlassBackdrop provides backdrop) {
+                    Box(Modifier.fillMaxSize().layerBackdrop(backdrop)) {
+                        if (LocalLiquidGlass.current) {
+                            LiquidGlassBackdrop(dark = LocalLiquidGlassAmoled.current)
+                        } else {
+                            Box(Modifier.fillMaxSize().background(BackgroundDark))
+                        }
+                        LockScreen(
                     lockedPackage = lockedPackage.value,
                     cooldownSeconds = cooldownSeconds.longValue,
                     triesLeft = triesLeft.intValue,
@@ -87,7 +106,8 @@ class LockActivity : ComponentActivity() {
                         startActivity(home)
                         finish()
                     },
-                    )
+                        )
+                    }
                 }
             }
         }

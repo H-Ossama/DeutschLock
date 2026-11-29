@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.background
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import com.deutschlock.app.data.BlockedAppsStore
@@ -23,6 +25,10 @@ import com.deutschlock.app.ui.theme.DeutschLockTheme
 import com.deutschlock.app.ui.theme.BackgroundDark
 import com.deutschlock.app.ui.theme.LiquidGlassBackdrop
 import com.deutschlock.app.ui.theme.LocalLiquidGlass
+import com.deutschlock.app.ui.theme.LocalLiquidGlassAmoled
+import com.deutschlock.app.ui.theme.LocalLiquidGlassBackdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 
 /**
  * The German quiz that earns unlock time.
@@ -37,7 +43,6 @@ class QuizActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
         val lockedPackage = intent.getStringExtra(LockActivity.EXTRA_LOCKED_PACKAGE).orEmpty()
         val friction = FrictionManager(this)
         if (!friction.canStartQuiz()) {
@@ -77,14 +82,26 @@ class QuizActivity : ComponentActivity() {
                 glassFrost = store.liquidGlassFrost,
                 glassDistortion = store.liquidGlassDistortion,
             ) {
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(BackgroundDark)
-                        .statusBarsPadding(),
-                ) {
-                    if (LocalLiquidGlass.current) LiquidGlassBackdrop(dark = store.darkTheme)
-                    QuizScreen(
+                SideEffect {
+                    val isDarkCanvas = if (store.liquidGlassTheme) store.liquidGlassAmoled else store.darkTheme
+                    WindowCompat.getInsetsController(window, window.decorView).apply {
+                        isAppearanceLightStatusBars = !isDarkCanvas
+                        isAppearanceLightNavigationBars = !isDarkCanvas
+                    }
+                }
+                val backdrop = rememberLayerBackdrop()
+                CompositionLocalProvider(LocalLiquidGlassBackdrop provides backdrop) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .layerBackdrop(backdrop)
+                            .background(BackgroundDark)
+                            .statusBarsPadding(),
+                    ) {
+                        if (LocalLiquidGlass.current) {
+                            LiquidGlassBackdrop(dark = LocalLiquidGlassAmoled.current)
+                        }
+                        QuizScreen(
                         questions = questions,
                         onPassed = {
                             recordFinished(passed = true)
@@ -106,7 +123,8 @@ class QuizActivity : ComponentActivity() {
                             }
                             wrong.record(question.id, correct)
                         },
-                    )
+                        )
+                    }
                 }
             }
         }

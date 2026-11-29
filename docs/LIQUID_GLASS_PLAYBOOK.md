@@ -93,6 +93,14 @@ These formulas describe the tuned reference. If another framework uses different
 - Do not switch pages on every tab crossed during a drag. Do not animate a second background flash behind the selected icon.
 - Keep drag tracking out of composition/layout work: update the lens translation in a graphics/render layer and do not spring it toward the finger while the pointer is down. Move package-manager and usage-history queries off the UI thread so opening a destination can draw immediately.
 
+## Buttons, switches, sliders, and countdowns
+
+- Use platform button, switch, slider, and choice components styled through Liquid Glass color, shape, and type tokens. Buttons use the active theme accent and a short translucent press bloom; suppress the default touch flash when it conflicts with the glass feedback.
+- Make switches semantic on/off controls with a refractive capsule track. The bright glass thumb grows into a pill while held, tracks horizontal dragging 1:1, and settles at the nearest on/off endpoint on release. Preserve tap and accessibility toggle behavior.
+- Make sliders semantic value controls with a rounded glass thumb that brightens and widens while dragged, then returns to its resting shape. Update values continuously with the finger.
+- Apply the selected canvas, color roles, typography, and control shapes to every screen and secondary flow, including the lock/countdown and quiz screens. Do not leave one flow on the old standard-theme background while Liquid Glass is active.
+- Keep timer/countdown data readable as content. Use the active typography and colors; reserve the strongest glass surface for the interactive control instead of turning every value into a decorative pane.
+
 ## Critical implementation lesson: visible overflow
 
 In the reference Jetpack Compose implementation, `drawBackdrop` creates a graphics layer clipped to its supplied shape. A scale transform placed inside that layer gets clipped to the old bounds, making even a large scale value appear to do nothing.
@@ -106,8 +114,6 @@ In the reference Jetpack Compose implementation, `drawBackdrop` creates a graphi
 ## Copy-paste prompt for another project
 
 ```text
-Add an opt-in iOS-inspired Liquid Glass theme to this app, matching the full appearance and behavior below. First inspect the existing app's architecture, theme tokens, navigation, settings persistence, content insets, and component library. Implement this in the project's native patterns and preserve the existing themes, navigation destinations, accessibility, and app behavior.
-
 VISUAL DIRECTION
 - Use real live backdrop sampling/refraction so the content behind the surfaces is visible and reflected through the glass. Keep Liquid Glass screens transparent enough for their canvas and content to show through. Do not make the navbar an opaque separate holder or a generic uniform blur panel.
 - Default Liquid Glass to light regardless of whether the standard app theme was previously Light or Dark. Use a light canvas `#F0F4F8` with a low-opacity pale-blue radial glow (`#B8D4F0`, about 0.44 opacity). The optional AMOLED toggle switches to pure `#000000` with no glow; turning it off always returns to light Liquid Glass. Keep the standard Dark theme as its own choice.
@@ -129,6 +135,10 @@ FLOATING NAVBAR
 - At rest, the lens is exactly 1×, one tab slot wide, and fully inside the capsule. It must not remain enlarged while idle.
 - As soon as a tab is touched or dragged, scale the lens to exactly 1.25× so it visibly protrudes beyond the capsule, including at the first and last tabs. On release/cancel, spring it back to exactly 1×.
 - A drag moves the lens continuously with the finger and has modest elastic resistance at either end. Preview the destination beneath the lens, but switch pages only when the finger is released, to the destination where the lens ended. A normal tap still selects its tab.
+- Style buttons with the current Liquid Glass accent and a short glass bloom while pressed, with no default white/sky-blue flash.
+- Use refractive capsule switches with a glass thumb that grows into a pill while held, tracks horizontal dragging 1:1, and settles to the nearest endpoint on release. Keep tap and accessibility toggling functional.
+- Make slider thumbs brighter and wider while they are dragged, and keep values linked continuously to the finger.
+- Apply the light/AMOLED colors, sans typography, rounded controls, and backdrop to every screen, dialog, and lock/countdown flow.
 - Remove default touch indication if it causes a white/sky-blue flash. Do not add a separate colored hover sheen.
 
 CLIPPING REQUIREMENT
