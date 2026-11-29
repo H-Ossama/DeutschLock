@@ -44,11 +44,31 @@ class BlockedAppsStore(context: Context) {
         get() = prefs.getBoolean(KEY_DARK_THEME, true)
         set(value) = prefs.edit().putBoolean(KEY_DARK_THEME, value).apply()
 
+    var liquidGlassTheme: Boolean
+        get() = prefs.getBoolean(KEY_LIQUID_GLASS_THEME, true)
+        set(value) = prefs.edit().putBoolean(KEY_LIQUID_GLASS_THEME, value).apply()
+
+    var liquidGlassAmoled: Boolean
+        get() = prefs.getBoolean(KEY_LIQUID_GLASS_AMOLED, false)
+        set(value) = prefs.edit().putBoolean(KEY_LIQUID_GLASS_AMOLED, value).apply()
+
+    var liquidGlassFrost: Int
+        get() = prefs.getInt(KEY_LIQUID_GLASS_FROST, DEFAULT_GLASS_FROST).coerceIn(0, 100)
+        set(value) = prefs.edit().putInt(KEY_LIQUID_GLASS_FROST, value.coerceIn(0, 100)).apply()
+
+    var liquidGlassDistortion: Int
+        get() = prefs.getInt(KEY_LIQUID_GLASS_DISTORTION, DEFAULT_GLASS_DISTORTION).coerceIn(0, 100)
+        set(value) = prefs.edit().putInt(KEY_LIQUID_GLASS_DISTORTION, value.coerceIn(0, 100)).apply()
+
     companion object {
         private const val KEY_BLOCKED = "blocked_packages"
         private const val KEY_LIMIT_PREFIX = "limit_"
         private const val KEY_QUIZ_LEVEL = "quiz_level"
         private const val KEY_DARK_THEME = "dark_theme"
+        private const val KEY_LIQUID_GLASS_THEME = "liquid_glass_theme"
+        private const val KEY_LIQUID_GLASS_AMOLED = "liquid_glass_amoled"
+        private const val KEY_LIQUID_GLASS_FROST = "liquid_glass_frost"
+        private const val KEY_LIQUID_GLASS_DISTORTION = "liquid_glass_distortion"
         private const val KEY_SLEEP_ENABLED = "sleep_enabled"
         private const val KEY_SLEEP_START = "sleep_start"
         private const val KEY_SLEEP_END = "sleep_end"
@@ -59,5 +79,7 @@ class BlockedAppsStore(context: Context) {
         const val LEVEL_A1 = "A1"
         const val LEVEL_A2 = "A2"
         const val LEVEL_MIX = "MIX"
+        const val DEFAULT_GLASS_FROST = 12
+        const val DEFAULT_GLASS_DISTORTION = 68
     }
 }

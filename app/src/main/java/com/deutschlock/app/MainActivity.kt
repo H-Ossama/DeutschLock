@@ -6,25 +6,46 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -35,32 +56,57 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.core.view.WindowCompat
+import com.kyant.backdrop.backdrops.LayerBackdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.kyant.backdrop.drawBackdrop
+import com.kyant.backdrop.effects.blur
+import com.kyant.backdrop.effects.lens
+import com.kyant.backdrop.effects.vibrancy
+import com.kyant.backdrop.highlight.Highlight
 import com.deutschlock.app.data.BlockedAppsStore
 import com.deutschlock.app.data.QuestionBank
-import com.deutschlock.app.ui.lock.LockScreen
-import com.deutschlock.app.ui.quiz.QuizScreen
 import com.deutschlock.app.ui.apps.AppPickerScreen
 import com.deutschlock.app.ui.home.HomeScreen
 import com.deutschlock.app.ui.limits.LimitsScreen
+import com.deutschlock.app.ui.lock.LockScreen
+import com.deutschlock.app.ui.quiz.QuizScreen
 import com.deutschlock.app.ui.settings.SettingsScreen
 import com.deutschlock.app.ui.stats.StatsScreen
 import com.deutschlock.app.ui.theme.BackgroundDark
 import com.deutschlock.app.ui.theme.BrandViolet
 import com.deutschlock.app.ui.theme.DeutschLockTheme
 import com.deutschlock.app.ui.theme.Hairline
+import com.deutschlock.app.ui.theme.LiquidGlassBackdrop
+import com.deutschlock.app.ui.theme.LocalLiquidGlass
+import com.deutschlock.app.ui.theme.LocalLiquidGlassAmoled
+import com.deutschlock.app.ui.theme.LocalLiquidGlassFrost
+import com.deutschlock.app.ui.theme.LocalLiquidGlassDistortion
 import com.deutschlock.app.ui.theme.OnSurfaceDim
 import com.deutschlock.app.ui.theme.SurfaceDark
 
@@ -73,15 +119,30 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val store = BlockedAppsStore(this)
+        // Liquid Glass uses its dark appearance regardless of the last standard theme.
+        // Normalize older saved preferences so a prior Light selection cannot make the
+        // glass canvas white on launch.
+        if (store.liquidGlassTheme && !store.darkTheme) store.darkTheme = true
         setContent {
             var darkTheme by remember { mutableStateOf(store.darkTheme) }
+            var liquidGlass by remember { mutableStateOf(store.liquidGlassTheme) }
+            var glassAmoled by remember { mutableStateOf(store.liquidGlassAmoled) }
+            var glassFrostPreference by remember { mutableStateOf(store.liquidGlassFrost) }
+            var glassDistortionPreference by remember { mutableStateOf(store.liquidGlassDistortion) }
             SideEffect {
                 WindowCompat.getInsetsController(window, window.decorView).apply {
-                    isAppearanceLightStatusBars = !darkTheme
-                    isAppearanceLightNavigationBars = !darkTheme
+                    val useDarkSystemBars = darkTheme || liquidGlass || glassAmoled
+                    isAppearanceLightStatusBars = !useDarkSystemBars
+                    isAppearanceLightNavigationBars = !useDarkSystemBars
                 }
             }
-            DeutschLockTheme(dark = darkTheme) {
+            DeutschLockTheme(
+                dark = darkTheme,
+                liquidGlass = liquidGlass,
+                amoled = glassAmoled,
+                glassFrost = glassFrostPreference,
+                glassDistortion = glassDistortionPreference,
+            ) {
                 var screen by remember { mutableStateOf(Screen.Home) }
                 BackHandler(enabled = screen != Screen.Home) { screen = Screen.Home }
                 val expanded = LocalConfiguration.current.screenWidthDp >= 600
@@ -93,53 +154,71 @@ class MainActivity : ComponentActivity() {
                     Screen.Settings to Icons.Filled.Settings,
                 )
 
-                Scaffold(
-                    containerColor = BackgroundDark,
+                val glassEnabled = LocalLiquidGlass.current
+                val amoledEnabled = LocalLiquidGlassAmoled.current
+                val glassFrost = LocalLiquidGlassFrost.current
+                val glassDistortion = LocalLiquidGlassDistortion.current
+                val backdrop = rememberLayerBackdrop()
+                Box(Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize().layerBackdrop(backdrop)) {
+                    if (glassEnabled) LiquidGlassBackdrop(dark = darkTheme || glassEnabled)
+                    Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    containerColor = if (glassEnabled) Color.Transparent else BackgroundDark,
                     bottomBar = {
-                        if (!expanded && screen !in setOf(Screen.LockPreview, Screen.QuizPreview)) Column {
-                            Hairline()
-                            NavigationBar(
-                                containerColor = SurfaceDark,
-                                contentColor = OnSurfaceDim,
-                                tonalElevation = 0.dp,
-                            ) {
-                                destinations.forEach { (destination, icon) ->
-                                    val selected = screen == destination
-                                    val markerWidth by animateDpAsState(
-                                        targetValue = if (selected) 24.dp else 0.dp,
-                                        animationSpec = tween(durationMillis = 180),
-                                        label = "${destination.label} selection marker",
-                                    )
-                                    NavigationBarItem(
-                                        selected = selected,
-                                        onClick = { screen = destination },
-                                        icon = { Icon(icon, contentDescription = null) },
-                                        label = {
-                                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                                Text(destination.label, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
-                                                Spacer(Modifier.height(3.dp))
-                                                Box(
-                                                    Modifier.width(markerWidth).height(2.dp).clip(CircleShape)
-                                                        .background(if (selected) BrandViolet else Color.Transparent),
-                                                )
-                                            }
-                                        },
-                                        colors = NavigationBarItemDefaults.colors(
-                                            selectedIconColor = BrandViolet,
-                                            selectedTextColor = BrandViolet,
-                                            indicatorColor = Color.Transparent,
-                                            unselectedIconColor = OnSurfaceDim,
-                                            unselectedTextColor = OnSurfaceDim,
-                                        ),
-                                    )
+                        if (!glassEnabled && !expanded && screen !in setOf(Screen.LockPreview, Screen.QuizPreview)) {
+                            Column {
+                                Hairline()
+                                NavigationBar(
+                                    containerColor = SurfaceDark,
+                                    contentColor = OnSurfaceDim,
+                                    tonalElevation = 0.dp,
+                                ) {
+                                    destinations.forEach { (destination, icon) ->
+                                        val selected = screen == destination
+                                        val markerWidth by animateDpAsState(
+                                            targetValue = if (selected) 24.dp else 0.dp,
+                                            animationSpec = tween(durationMillis = 180),
+                                            label = "${destination.label} selection marker",
+                                        )
+                                        NavigationBarItem(
+                                            selected = selected,
+                                            onClick = { screen = destination },
+                                            icon = { Icon(icon, contentDescription = null) },
+                                            label = {
+                                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                                    Text(destination.label, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+                                                    Spacer(Modifier.height(3.dp))
+                                                    Box(
+                                                        Modifier.width(markerWidth).height(2.dp).clip(CircleShape)
+                                                            .background(if (selected) BrandViolet else Color.Transparent),
+                                                    )
+                                                }
+                                            },
+                                            colors = NavigationBarItemDefaults.colors(
+                                                selectedIconColor = BrandViolet,
+                                                selectedTextColor = BrandViolet,
+                                                indicatorColor = Color.Transparent,
+                                                unselectedIconColor = OnSurfaceDim,
+                                                unselectedTextColor = OnSurfaceDim,
+                                            ),
+                                        )
+                                    }
                                 }
                             }
                         }
                     },
                 ) { innerPadding ->
+                    val glassContentPadding = if (
+                        glassEnabled && !expanded && screen !in setOf(Screen.LockPreview, Screen.QuizPreview)
+                    ) {
+                        96.dp
+                    } else {
+                        0.dp
+                    }
                     Row(Modifier.fillMaxSize().padding(innerPadding)) {
                         if (expanded && screen !in setOf(Screen.LockPreview, Screen.QuizPreview)) {
-                            NavigationRail(containerColor = SurfaceDark, contentColor = OnSurfaceDim) {
+                            NavigationRail(containerColor = if (glassEnabled) Color.Transparent else SurfaceDark, contentColor = OnSurfaceDim) {
                                 destinations.forEach { (destination, icon) ->
                                     val selected = screen == destination
                                     NavigationRailItem(
@@ -168,11 +247,29 @@ class MainActivity : ComponentActivity() {
                                     onEditLimits = { screen = Screen.Limits },
                                     onOpenStats = { screen = Screen.Stats },
                                     onTestLock = { screen = Screen.LockPreview },
+                                    bottomOverlayPadding = glassContentPadding,
                                 )
-                                Screen.PickApps -> AppPickerScreen(store = store, onDone = { screen = Screen.Home })
-                                Screen.Limits -> LimitsScreen(store = store, onDone = { screen = Screen.Home }, onPickApps = { screen = Screen.PickApps })
-                                Screen.Stats -> StatsScreen(store = store)
-                                Screen.Settings -> SettingsScreen(store = store, onThemeChanged = { darkTheme = it })
+                                Screen.PickApps -> AppPickerScreen(
+                                    store = store,
+                                    onDone = { screen = Screen.Home },
+                                    bottomOverlayPadding = glassContentPadding,
+                                )
+                                Screen.Limits -> LimitsScreen(
+                                    store = store,
+                                    onDone = { screen = Screen.Home },
+                                    onPickApps = { screen = Screen.PickApps },
+                                    bottomOverlayPadding = glassContentPadding,
+                                )
+                                Screen.Stats -> StatsScreen(store = store, bottomOverlayPadding = glassContentPadding)
+                                Screen.Settings -> SettingsScreen(
+                                    store = store,
+                                    bottomOverlayPadding = glassContentPadding,
+                                    onThemeChanged = { darkTheme = it },
+                                    onLiquidGlassChanged = { liquidGlass = it },
+                            onLiquidGlassAmoledChanged = { glassAmoled = it },
+                            onLiquidGlassFrostChanged = { glassFrostPreference = it },
+                                    onLiquidGlassDistortionChanged = { glassDistortionPreference = it },
+                                )
                                 Screen.LockPreview -> LockScreen(
                                     lockedPackage = store.blockedPackages.sorted().firstOrNull() ?: "com.android.settings",
                                     cooldownSeconds = 0,
@@ -189,6 +286,236 @@ class MainActivity : ComponentActivity() {
                             }
                             }
                         }
+                    }
+                }
+                    }
+                    if (glassEnabled && !expanded && screen !in setOf(Screen.LockPreview, Screen.QuizPreview)) {
+                        GlassBottomNavigationBar(
+                            backdrop = backdrop,
+                            items = listOf(
+                                Screen.Home to Icons.Rounded.Home,
+                                Screen.PickApps to Icons.Rounded.Apps,
+                                Screen.Limits to Icons.Rounded.Tune,
+                                Screen.Stats to Icons.Rounded.BarChart,
+                                Screen.Settings to Icons.Rounded.Settings,
+                            ),
+                            selected = screen,
+                            dark = darkTheme || amoledEnabled,
+                            frost = glassFrost,
+                            distortion = glassDistortion,
+                            onSelect = { screen = it },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GlassBottomNavigationBar(
+    backdrop: LayerBackdrop,
+    items: List<Pair<Screen, ImageVector>>,
+    selected: Screen,
+    dark: Boolean,
+    frost: Int,
+    distortion: Int,
+    onSelect: (Screen) -> Unit,
+) {
+    val selectedIndex = items.indexOfFirst { it.first == selected }.coerceAtLeast(0)
+    val capsuleShape = RoundedCornerShape(percent = 50)
+    val selectionShape = RoundedCornerShape(percent = 50)
+    Box(
+        Modifier.fillMaxSize().padding(horizontal = 16.dp).navigationBarsPadding(),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        BoxWithConstraints(
+            Modifier.fillMaxWidth().widthIn(max = 620.dp).padding(bottom = 10.dp)
+                .height(76.dp),
+        ) {
+            // Keep the capsule's clipped backdrop on its own layer. drawBackdrop clips its
+            // layout layer to the capsule shape, so putting the lens inside that layer cuts
+            // the held lens off at the capsule edges.
+            Box(
+                Modifier
+                    .fillMaxSize()
+                .drawBackdrop(
+                    backdrop = backdrop,
+                    shape = { capsuleShape },
+                    effects = {
+                        val frostAmount = frost.coerceIn(0, 100) / 100f
+                        val distortionAmount = distortion.coerceIn(0, 100) / 100f
+                        blur(2f + 30f * frostAmount)
+                        vibrancy()
+                        lens(
+                            refractionHeight = 22f + 10f * distortionAmount,
+                            refractionAmount = 24f + 16f * distortionAmount,
+                            depthEffect = true,
+                            chromaticAberration = distortionAmount >= 0.86f,
+                        )
+                    },
+                    highlight = { Highlight.Default.copy(alpha = 0.8f) },
+                    onDrawSurface = {
+                        val frostAmount = frost.coerceIn(0, 100) / 100f
+                        val tintAlpha = 0.05f + 0.36f * frostAmount
+                        drawRect((if (dark) Color(0xFF10141B) else Color.White).copy(alpha = tintAlpha))
+                    },
+                )
+                .border(
+                    1.dp,
+                    Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.68f), Color.White.copy(alpha = 0.08f))),
+                    capsuleShape,
+                ),
+            )
+            val slotWidth = maxWidth / items.size
+            val density = LocalDensity.current
+            val slotWidthPx = with(density) { slotWidth.toPx() }
+            val centeredTopPx = with(density) { 4.dp.roundToPx() }
+            var dragging by remember { mutableStateOf(false) }
+            var rawDragPositionPx by remember { mutableFloatStateOf(0f) }
+            var hoveredIndex by remember { mutableIntStateOf(selectedIndex) }
+            val selectLatest by rememberUpdatedState(onSelect)
+            val tabInteractions = items.map { (destination, _) ->
+                val source = remember(destination) { MutableInteractionSource() }
+                val isPressed by source.collectIsPressedAsState()
+                source to isPressed
+            }
+            val pressedIndex = tabInteractions.indexOfFirst { it.second }
+            val heldIndex = when {
+                dragging -> hoveredIndex
+                pressedIndex >= 0 -> pressedIndex
+                else -> selectedIndex
+            }
+            val isHeld = dragging || pressedIndex >= 0
+            val minimumPosition = 0f
+            val maximumPosition = slotWidthPx * (items.size - 1)
+            val dragPosition = when {
+                rawDragPositionPx < minimumPosition -> minimumPosition + (rawDragPositionPx - minimumPosition) * 0.22f
+                rawDragPositionPx > maximumPosition -> maximumPosition + (rawDragPositionPx - maximumPosition) * 0.22f
+                else -> rawDragPositionPx
+            }
+            val targetPosition = if (dragging) dragPosition else slotWidthPx * heldIndex
+            val indicatorPosition by animateFloatAsState(
+                targetValue = targetPosition,
+                animationSpec = spring(
+                    dampingRatio = if (dragging) 0.84f else 0.76f,
+                    stiffness = if (dragging) 460f else 420f,
+                ),
+                label = "Liquid Glass lens position",
+            )
+            val heldScale by animateFloatAsState(
+                targetValue = if (isHeld) 1.25f else 1f,
+                animationSpec = spring(dampingRatio = 0.72f, stiffness = 380f),
+                label = "Liquid Glass lens lift",
+            )
+
+            Box(
+                Modifier
+                    .offset {
+                        IntOffset(indicatorPosition.roundToInt(), centeredTopPx)
+                    }
+                    // Apply the scale outside drawBackdrop's internally clipped layer,
+                    // otherwise the backdrop layer clips the zoom back to its old bounds.
+                    .graphicsLayer {
+                        scaleX = heldScale
+                        scaleY = heldScale
+                    }
+                    .width(slotWidth)
+                    .height(68.dp)
+                    .drawBackdrop(
+                        backdrop = backdrop,
+                        shape = { selectionShape },
+                        effects = {
+                            val frostAmount = frost.coerceIn(0, 100) / 100f
+                            val distortionAmount = distortion.coerceIn(0, 100) / 100f
+                            blur(1f + 8f * frostAmount)
+                            vibrancy()
+                            lens(
+                                refractionHeight = 30f + 18f * distortionAmount,
+                                refractionAmount = 28f + 24f * distortionAmount,
+                                depthEffect = true,
+                                chromaticAberration = distortionAmount >= 0.86f,
+                            )
+                        },
+                        highlight = { Highlight.Default.copy(alpha = 0.95f) },
+                        onDrawSurface = {
+                            drawRect(Color.White.copy(alpha = 0.035f + frost.coerceIn(0, 100) / 100f * 0.1f))
+                        },
+                    )
+                    .border(
+                        1.dp,
+                        Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.42f), Color.White.copy(alpha = 0.08f)),
+                        ),
+                        selectionShape,
+                    )
+                    .clip(selectionShape),
+            )
+
+            Row(
+                Modifier
+                    .fillMaxSize()
+                    .clip(capsuleShape)
+                    .pointerInput(slotWidthPx, items) {
+                        detectHorizontalDragGestures(
+                            onDragStart = { position ->
+                                dragging = true
+                                rawDragPositionPx = position.x - slotWidthPx / 2f
+                                hoveredIndex = (position.x / slotWidthPx).toInt().coerceIn(items.indices)
+                            },
+                            onHorizontalDrag = { change, dragAmount ->
+                                change.consume()
+                                rawDragPositionPx += dragAmount
+                                hoveredIndex = ((rawDragPositionPx + slotWidthPx / 2f) / slotWidthPx)
+                                    .toInt().coerceIn(items.indices)
+                            },
+                            onDragEnd = {
+                                selectLatest(items[hoveredIndex].first)
+                                dragging = false
+                            },
+                            onDragCancel = { dragging = false },
+                        )
+                    },
+            ) {
+                items.forEachIndexed { index, (destination, icon) ->
+                    val isSelected = destination == selected
+                    val selectedColor = if (dark) Color(0xFFA9C9FF) else Color(0xFF356DB6)
+                    val contentColor = if (isSelected) {
+                        selectedColor
+                    } else if (dark) {
+                        Color.White.copy(alpha = 0.86f)
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f)
+                    }
+
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clip(CircleShape)
+                            .selectable(
+                                selected = isSelected,
+                                role = Role.Tab,
+                                interactionSource = tabInteractions[index].first,
+                                indication = null,
+                                onClick = { onSelect(destination) },
+                            ),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(25.dp),
+                            tint = contentColor,
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = destination.label,
+                        style = MaterialTheme.typography.labelSmall,
+                            color = contentColor,
+                            maxLines = 1,
+                        )
                     }
                 }
             }

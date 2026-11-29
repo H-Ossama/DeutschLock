@@ -116,6 +116,12 @@ Stats opens with a compact seven-day overview, followed by daily app use and Ger
 
 The system is mostly flat. Material surface roles provide the tonal grouping; hairlines and rails define structure. Avoid decorative shadows on data rows and section breaks.
 
+### Liquid Glass appearance (opt-in)
+
+Settings offers an iOS-inspired Liquid Glass appearance alongside the existing light and dark themes. Compact bottom navigation floats above the screen in its own capsule, with a captured backdrop, adjustable blur/tint, color vibrancy, refraction, a bright edge, and a spring-driven selected lens. The lens is 1× and fits inside the capsule at rest; pressing or dragging grows it to 1.25× so it can protrude beyond the capsule, then it returns to 1× on release. It follows horizontal drags with slight liquid lag and elastic edges, previews the tab beneath the finger, and opens that page on release. Keep the capsule backdrop and lens in separate layers, and apply the lens transform outside its clipped backdrop layer so the zoom remains visible. Do not show a white or sky-blue default press flash. A separate Liquid distortion slider controls how strongly the lens bends the backdrop. Keep the content scrolling beneath the bar, with a trailing scroll inset that lets the last rows clear the floating bar. Liquid Glass settings include an AMOLED-black canvas and a Clear-to-Frosted slider, defaulting near Clear. Keep labels readable over changing content; AMOLED mode uses a dark text/status pairing. Glass typography uses the platform sans-serif family and a blue accent while standard themes preserve the existing serif-led brand typography. The glass appearance uses Kyant Backdrop (`io.github.kyant0:backdrop:1.0.6`, Apache-2.0).
+
+For the portable implementation notes and a copy-paste prompt for other projects, see [docs/LIQUID_GLASS_PLAYBOOK.md](docs/LIQUID_GLASS_PLAYBOOK.md).
+
 ## Shapes
 
 Material 3 supplies control shapes. Small app icon wells use the small theme shape; compact controls and chips retain the native theme's gently rounded corners. Rails and dividers stay straight and one dp wide. Keep the limit stepper's 48dp touch target.

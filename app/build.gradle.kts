@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.deutschlock.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.deutschlock.app"
@@ -54,7 +54,8 @@ kotlin {
 }
 
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2024.10.01"))
+    implementation(platform("androidx.compose:compose-bom:2025.12.00"))
+    implementation("io.github.kyant0:backdrop:1.0.6")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")

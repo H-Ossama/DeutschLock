@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -54,6 +55,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import com.deutschlock.app.data.BlockedAppsStore
 import com.deutschlock.app.data.QuestionBank
 import com.deutschlock.app.data.QuizStatsStore
@@ -87,7 +89,7 @@ private data class AppWeek(
 )
 
 @Composable
-fun StatsScreen(store: BlockedAppsStore) {
+fun StatsScreen(store: BlockedAppsStore, bottomOverlayPadding: Dp = 0.dp) {
     val context = LocalContext.current
     val motionDuration = if (ValueAnimator.areAnimatorsEnabled()) 240 else 0
     val dayKeys = remember {
@@ -128,6 +130,7 @@ fun StatsScreen(store: BlockedAppsStore) {
     Scaffold(containerColor = BackgroundDark) { insets ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(insets).padding(horizontal = 22.dp),
+            contentPadding = PaddingValues(bottom = bottomOverlayPadding),
             verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
             item {

@@ -15,21 +15,24 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import com.deutschlock.app.data.BlockedAppsStore
 import com.deutschlock.app.sleep.SleepLogic
-import com.deutschlock.app.ui.theme.BackgroundDark
 import com.deutschlock.app.ui.theme.BrandViolet
 import com.deutschlock.app.ui.theme.Hairline
 import com.deutschlock.app.ui.theme.OnSurfaceDim
@@ -40,7 +43,15 @@ import com.deutschlock.app.usage.UsageTracker
 import com.deutschlock.app.util.AccessibilityGate
 
 @Composable
-fun SettingsScreen(store: BlockedAppsStore, onThemeChanged: (Boolean) -> Unit = {}) {
+fun SettingsScreen(
+    store: BlockedAppsStore,
+    bottomOverlayPadding: Dp = 0.dp,
+    onThemeChanged: (Boolean) -> Unit = {},
+    onLiquidGlassChanged: (Boolean) -> Unit = {},
+    onLiquidGlassAmoledChanged: (Boolean) -> Unit = {},
+    onLiquidGlassFrostChanged: (Int) -> Unit = {},
+    onLiquidGlassDistortionChanged: (Int) -> Unit = {},
+) {
     val context = LocalContext.current
     var refresh by remember { mutableIntStateOf(0) }
     val level = remember(refresh) { store.quizLevel }
@@ -50,14 +61,20 @@ fun SettingsScreen(store: BlockedAppsStore, onThemeChanged: (Boolean) -> Unit = 
     val usageAccess = remember(refresh) { UsageTracker.hasUsageAccess(context) }
     val blockingAccess = remember(refresh) { AccessibilityGate.isServiceEnabled(context) }
     val darkTheme = remember(refresh) { store.darkTheme }
+    val liquidGlass = remember(refresh) { store.liquidGlassTheme }
+    val glassAmoled = remember(refresh) { store.liquidGlassAmoled }
+    var glassFrost by remember { mutableFloatStateOf(store.liquidGlassFrost / 100f) }
+    var glassDistortion by remember { mutableFloatStateOf(store.liquidGlassDistortion / 100f) }
+    val primaryText = MaterialTheme.colorScheme.onBackground
+    val secondaryText = MaterialTheme.colorScheme.onSurfaceVariant
     fun changed() { refresh++ }
 
-    Scaffold(containerColor = BackgroundDark) { insets ->
+    Scaffold(containerColor = if (liquidGlass) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.background) { insets ->
         Column(
             Modifier.fillMaxSize().padding(insets).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
         ) {
             Spacer(Modifier.height(28.dp))
-            Text("Settings", style = MaterialTheme.typography.headlineMedium, color = OnSurfaceLight)
+            Text("Settings", style = MaterialTheme.typography.headlineMedium, color = primaryText)
             Spacer(Modifier.height(8.dp))
             Text("Set the guardrails that fit your day.", style = MaterialTheme.typography.bodyLarge, color = OnSurfaceDim)
             Spacer(Modifier.height(28.dp))
@@ -66,16 +83,108 @@ fun SettingsScreen(store: BlockedAppsStore, onThemeChanged: (Boolean) -> Unit = 
 
             RulingLabel("01", "Appearance")
             Spacer(Modifier.height(12.dp))
-            Text("Theme", style = MaterialTheme.typography.titleMedium, color = OnSurfaceLight)
-            Text("Choose dark or light colors for DeutschLock.", style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim)
+            Text("Theme", style = MaterialTheme.typography.titleMedium, color = primaryText)
+            Text("Choose a standard theme or the Liquid Glass appearance.", style = MaterialTheme.typography.bodyMedium, color = secondaryText)
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(true to "Dark", false to "Light").forEach { (dark, label) ->
-                    FilterChip(selected = darkTheme == dark, onClick = {
+                    FilterChip(selected = !liquidGlass && darkTheme == dark, onClick = {
                         store.darkTheme = dark
+                        store.liquidGlassTheme = false
+                        store.liquidGlassAmoled = false
                         onThemeChanged(dark)
+                        onLiquidGlassChanged(false)
+                        onLiquidGlassAmoledChanged(false)
                         changed()
                     }, label = { Text(label) })
+                }
+                FilterChip(
+                    selected = liquidGlass,
+                    onClick = {
+                        store.darkTheme = true
+                        store.liquidGlassTheme = true
+                        onThemeChanged(true)
+                        onLiquidGlassChanged(true)
+                        changed()
+                    },
+                    label = { Text("Liquid Glass") },
+                )
+            }
+
+            if (liquidGlass) {
+                Spacer(Modifier.height(24.dp))
+                Hairline()
+                Spacer(Modifier.height(20.dp))
+                Text("Liquid Glass", style = MaterialTheme.typography.titleLarge, color = primaryText)
+                Spacer(Modifier.height(4.dp))
+                Text("Tune the glass and the canvas beneath it.", style = MaterialTheme.typography.bodyMedium, color = secondaryText)
+                Spacer(Modifier.height(18.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("AMOLED black", style = MaterialTheme.typography.titleMedium, color = primaryText)
+                        Text("Use a true black background to save power on AMOLED displays.", style = MaterialTheme.typography.bodySmall, color = secondaryText)
+                    }
+                    Switch(
+                        checked = glassAmoled,
+                        onCheckedChange = { enabled ->
+                            store.liquidGlassAmoled = enabled
+                            onLiquidGlassAmoledChanged(enabled)
+                            changed()
+                        },
+                        colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary),
+                    )
+                }
+                Spacer(Modifier.height(18.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Frost level", style = MaterialTheme.typography.titleMedium, color = primaryText)
+                        Text("Set how sharply the background shows through the bar.", style = MaterialTheme.typography.bodySmall, color = secondaryText)
+                    }
+                    Text("${(glassFrost * 100).toInt()}%", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                }
+                Slider(
+                    value = glassFrost,
+                    onValueChange = { value ->
+                        glassFrost = value
+                        val percent = (value * 100).toInt()
+                        store.liquidGlassFrost = percent
+                        onLiquidGlassFrostChanged(percent)
+                    },
+                    valueRange = 0f..1f,
+                    colors = SliderDefaults.colors(
+                        thumbColor = MaterialTheme.colorScheme.primary,
+                        activeTrackColor = MaterialTheme.colorScheme.primary,
+                    ),
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Clear", style = MaterialTheme.typography.labelSmall, color = secondaryText)
+                    Text("Frosted", style = MaterialTheme.typography.labelSmall, color = secondaryText)
+                }
+                Spacer(Modifier.height(18.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Liquid distortion", style = MaterialTheme.typography.titleMedium, color = primaryText)
+                        Text("Set how strongly the glass bends the content behind it.", style = MaterialTheme.typography.bodySmall, color = secondaryText)
+                    }
+                    Text("${(glassDistortion * 100).toInt()}%", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                }
+                Slider(
+                    value = glassDistortion,
+                    onValueChange = { value ->
+                        glassDistortion = value
+                        val percent = (value * 100).toInt()
+                        store.liquidGlassDistortion = percent
+                        onLiquidGlassDistortionChanged(percent)
+                    },
+                    valueRange = 0f..1f,
+                    colors = SliderDefaults.colors(
+                        thumbColor = MaterialTheme.colorScheme.primary,
+                        activeTrackColor = MaterialTheme.colorScheme.primary,
+                    ),
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Subtle", style = MaterialTheme.typography.labelSmall, color = secondaryText)
+                    Text("Liquid", style = MaterialTheme.typography.labelSmall, color = secondaryText)
                 }
             }
 
@@ -129,7 +238,7 @@ fun SettingsScreen(store: BlockedAppsStore, onThemeChanged: (Boolean) -> Unit = 
             Text("Private by design", style = MaterialTheme.typography.titleMedium, color = OnSurfaceLight)
             Spacer(Modifier.height(4.dp))
             Text("Your app choices, limits and progress stay on this device.", style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim)
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(32.dp + bottomOverlayPadding))
         }
     }
 }

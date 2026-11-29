@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -45,6 +46,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import com.deutschlock.app.data.BlockedAppsStore
 import com.deutschlock.app.ui.theme.BrandViolet
 import com.deutschlock.app.ui.theme.BrandVioletSoft
@@ -71,7 +73,7 @@ private enum class AppFilter(val label: String) {
 }
 
 @Composable
-fun AppPickerScreen(store: BlockedAppsStore, onDone: () -> Unit) {
+fun AppPickerScreen(store: BlockedAppsStore, onDone: () -> Unit, bottomOverlayPadding: Dp = 0.dp) {
     val context = LocalContext.current
     val apps = remember {
         val pm = context.packageManager
@@ -155,7 +157,11 @@ fun AppPickerScreen(store: BlockedAppsStore, onDone: () -> Unit) {
             }
             if (visible.isEmpty()) Text(if (query.isBlank()) "No apps in this filter." else "No apps match \"$query\".", style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim, modifier = Modifier.padding(vertical = 16.dp))
 
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+            LazyColumn(
+                Modifier.weight(1f),
+                contentPadding = PaddingValues(bottom = bottomOverlayPadding),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
+            ) {
                 items(visible, key = { it.packageName }) { app ->
                     val selected = app.packageName in blocked
                     Row(Modifier.fillMaxWidth().height(64.dp).clickable { requestToggle(app) }, verticalAlignment = Alignment.CenterVertically) {
