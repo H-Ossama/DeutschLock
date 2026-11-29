@@ -1,5 +1,8 @@
 package com.deutschlock.app.ui.settings
 
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +15,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.WorkOutline
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -26,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import com.deutschlock.app.data.BlockedAppsStore
@@ -238,8 +248,60 @@ fun SettingsScreen(
             Text("Private by design", style = MaterialTheme.typography.titleMedium, color = OnSurfaceLight)
             Spacer(Modifier.height(4.dp))
             Text("Your app choices, limits and progress stay on this device.", style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim)
+
+            Spacer(Modifier.height(26.dp))
+            Hairline()
+            Spacer(Modifier.height(24.dp))
+            RulingLabel("05", "About DeutschLock")
+            Spacer(Modifier.height(12.dp))
+            LiquidGlassGroup {
+                Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
+                    Text("DeutschLock", style = MaterialTheme.typography.titleLarge, color = OnSurfaceLight)
+                    Text(
+                        "Build healthier screen-time habits with app limits and quick German practice.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = OnSurfaceDim,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                    Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("App version", style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim, modifier = Modifier.weight(1f))
+                        Text("${com.deutschlock.app.BuildConfig.VERSION_NAME} · build ${com.deutschlock.app.BuildConfig.VERSION_CODE}", style = MaterialTheme.typography.labelLarge, color = OnSurfaceLight)
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Hairline()
+                    Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Person, contentDescription = null, tint = BrandViolet, modifier = Modifier.width(22.dp).height(22.dp))
+                        Column(Modifier.padding(start = 10.dp)) {
+                            Text("Oussama Hattan", style = MaterialTheme.typography.titleSmall, color = OnSurfaceLight)
+                            Text("Developer", style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
+                        }
+                    }
+                    ProfileLink("LinkedIn", "linkedin.com/in/H-Oussama", "https://www.linkedin.com/in/H-Oussama/", Icons.Rounded.WorkOutline)
+                    ProfileLink("GitHub", "github.com/H-Ossama", "https://github.com/H-Ossama", Icons.Rounded.Code)
+                }
+            }
             Spacer(Modifier.height(32.dp + bottomOverlayPadding))
         }
+    }
+}
+
+@Composable
+private fun ProfileLink(label: String, detail: String, url: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    val context = LocalContext.current
+    Row(
+        Modifier.fillMaxWidth()
+            .height(52.dp)
+            .clickable(role = Role.Button, onClickLabel = "Open $label profile") {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = OnSurfaceDim, modifier = Modifier.width(22.dp).height(22.dp))
+        Column(Modifier.weight(1f).padding(start = 10.dp)) {
+            Text(label, style = MaterialTheme.typography.titleSmall, color = OnSurfaceLight)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
+        }
+        Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = "Open $label", tint = BrandViolet, modifier = Modifier.width(18.dp).height(18.dp))
     }
 }
 

@@ -94,7 +94,7 @@ After a push build succeeds, download the `deutschlock-debug-apk` artifact from 
 
 ## Status
 
-Version 1 code is complete and has been through two review passes (enforcement reliability, permission readiness, lock-state consistency, quiz depth and formats, test coverage). Builds run in CI on every push (GitHub Actions: unit tests, debug APK, and unsigned release APK, see the Actions tab). v0.1.0 was device-tested on a Samsung S24 Ultra; the findings are fixed in v0.2.0, which the device test confirmed. v0.4.0 includes the refreshed dashboard and stats plus limited Quick peek access. See [TODO.md](TODO.md) for the build plan.
+Version 1 code is complete and has been through two review passes (enforcement reliability, permission readiness, lock-state consistency, quiz depth and formats, test coverage). Builds run in CI on every push (GitHub Actions: unit tests, debug APK, and unsigned release APK, see the Actions tab). v0.1.0 was device-tested on a Samsung S24 Ultra; the findings are fixed in v0.2.0, which the device test confirmed. v1.3.0 includes the refreshed dashboard, stats, limited Quick peek access, and an About section. See [TODO.md](TODO.md) for the build plan.
 
 ## Build a release APK
 
