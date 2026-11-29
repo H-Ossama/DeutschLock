@@ -69,6 +69,26 @@ class BlockedAppsStore(context: Context) {
         get() = prefs.getString(KEY_QUIZ_LEVEL, LEVEL_MIX) ?: LEVEL_MIX
         set(value) = prefs.edit().putString(KEY_QUIZ_LEVEL, value).apply()
 
+    var appLanguage: String
+        get() = prefs.getString(KEY_APP_LANGUAGE, LANGUAGE_ENGLISH) ?: LANGUAGE_ENGLISH
+        set(value) = prefs.edit().putString(KEY_APP_LANGUAGE, value).apply()
+
+    var quizDirection: String
+        get() = when (prefs.getString(KEY_QUIZ_DIRECTION, DIRECTION_ENG_TO_DEU)) {
+            DIRECTION_ENG_TO_DEU -> DIRECTION_ENG_TO_DEU
+            DIRECTION_ARA_TO_DEU -> DIRECTION_ARA_TO_DEU
+            DIRECTION_ARA_TO_ENG -> DIRECTION_ARA_TO_ENG
+            // Older builds offered German-to-English; keep those installs usable
+            // by moving them to the closest supported English-practice direction.
+            DIRECTION_DEU_TO_ENG -> DIRECTION_ARA_TO_ENG
+            else -> DIRECTION_ENG_TO_DEU
+        }
+        set(value) = prefs.edit().putString(KEY_QUIZ_DIRECTION, value).apply()
+
+    var onboardingComplete: Boolean
+        get() = prefs.getBoolean(KEY_ONBOARDING_COMPLETE, false)
+        set(value) = prefs.edit().putBoolean(KEY_ONBOARDING_COMPLETE, value).apply()
+
     var darkTheme: Boolean
         get() = prefs.getBoolean(KEY_DARK_THEME, true)
         set(value) = prefs.edit().putBoolean(KEY_DARK_THEME, value).apply()
@@ -96,6 +116,9 @@ class BlockedAppsStore(context: Context) {
         private const val KEY_LIMIT_ALERT_PREFIX = "limit_alert_"
         private const val KEY_LIMIT_ALERT_SENT_PREFIX = "limit_alert_sent_"
         private const val KEY_QUIZ_LEVEL = "quiz_level"
+        private const val KEY_APP_LANGUAGE = "app_language"
+        private const val KEY_QUIZ_DIRECTION = "quiz_direction"
+        private const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
         private const val KEY_DARK_THEME = "dark_theme"
         private const val KEY_LIQUID_GLASS_THEME = "liquid_glass_theme"
         private const val KEY_LIQUID_GLASS_AMOLED = "liquid_glass_amoled"
@@ -113,6 +136,13 @@ class BlockedAppsStore(context: Context) {
         const val LEVEL_A1 = "A1"
         const val LEVEL_A2 = "A2"
         const val LEVEL_MIX = "MIX"
+        const val LANGUAGE_ENGLISH = "en"
+        const val LANGUAGE_ARABIC = "ar"
+        const val DIRECTION_ENG_TO_DEU = "ENG_DEU"
+        const val DIRECTION_ARA_TO_DEU = "ARA_DEU"
+        const val DIRECTION_ARA_TO_ENG = "ARA_ENG"
+        /** Legacy value, migrated to [DIRECTION_ARA_TO_ENG] by [quizDirection]. */
+        const val DIRECTION_DEU_TO_ENG = "DEU_ENG"
         const val DEFAULT_GLASS_FROST = 12
         const val DEFAULT_GLASS_DISTORTION = 68
 

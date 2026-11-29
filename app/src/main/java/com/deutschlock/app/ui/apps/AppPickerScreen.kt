@@ -32,8 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.deutschlock.app.ui.locale.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,6 +56,7 @@ import com.deutschlock.app.ui.theme.SurfaceBorder
 import com.deutschlock.app.ui.theme.SurfaceDark
 import com.deutschlock.app.ui.theme.TimerAmber
 import com.deutschlock.app.ui.theme.Hairline
+import com.deutschlock.app.ui.theme.DoneIconButton
 import com.deutschlock.app.ui.theme.LocalLiquidGlass
 import com.deutschlock.app.ui.theme.RulingLabel
 import com.deutschlock.app.util.rememberAppIcon
@@ -135,7 +135,7 @@ fun AppPickerScreen(store: BlockedAppsStore, onDone: () -> Unit, bottomOverlayPa
                     Text("Apps", style = MaterialTheme.typography.headlineSmall, color = OnSurfaceLight)
                     Text("Choose what you want to limit", style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim)
                 }
-                TextButton(onClick = onDone) { Text("Done", color = BrandViolet) }
+                DoneIconButton(onClick = onDone)
             }
             Hairline()
             Spacer(Modifier.height(14.dp))

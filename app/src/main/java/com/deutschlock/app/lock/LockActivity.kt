@@ -13,6 +13,8 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.view.WindowCompat
 import com.deutschlock.app.data.FrictionManager
 import com.deutschlock.app.data.QuickPeekManager
@@ -52,11 +54,14 @@ class LockActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         friction = FrictionManager(this)
         quickPeeks = QuickPeekManager(this)
+        val initialStore = com.deutschlock.app.data.BlockedAppsStore(this)
+        com.deutschlock.app.ui.locale.AppLanguage.update(initialStore.appLanguage)
         lockedPackage.value = intent.getStringExtra(EXTRA_LOCKED_PACKAGE).orEmpty()
         readSplitState(intent)
         refreshFriction()
         setContent {
-            val store = com.deutschlock.app.data.BlockedAppsStore(this)
+            val store = initialStore
+            CompositionLocalProvider(LocalLayoutDirection provides if (com.deutschlock.app.ui.locale.AppLanguage.isArabic) LayoutDirection.Rtl else LayoutDirection.Ltr) {
             DeutschLockTheme(
                 dark = store.darkTheme,
                 liquidGlass = store.liquidGlassTheme,
@@ -117,6 +122,7 @@ class LockActivity : ComponentActivity() {
                         )
                     }
                 }
+            }
             }
         }
     }

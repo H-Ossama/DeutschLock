@@ -5,4 +5,13 @@
     <color name="widget_ink">#1A1A1A</color>
     <color name="widget_muted">#5E5B55</color>
     <color name="widget_track">#D8D0C4</color>
+    <color name="widget_glass_label">#FF007AFF</color>
+    <color name="widget_glass_ink">#FF1C1C1E</color>
+    <color name="widget_glass_muted">#FF636366</color>
+    <color name="widget_icon_badge">#F0D9D3</color>
+    <color name="widget_status_badge">#F7E7E2</color>
+    <color name="widget_glass_badge_fill">#E5EEFF</color>
+    <color name="widget_glass_action_fill">#007AFF</color>
+    <color name="widget_glass_action_ink">#FFFFFFFF</color>
+    <color name="widget_glass_chart_track">#DCE5F2</color>
 </resources>

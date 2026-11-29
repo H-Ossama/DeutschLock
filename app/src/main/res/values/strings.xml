@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="widget_review_description">German questions ready for review</string>
+    <string name="widget_progress_description">German quiz accuracy and practice</string>
     <string name="app_name">DeutschLock</string>
     <string name="accessibility_service_description">DeutschLock watches which app is in the foreground so it can show the lock screen when a blocked app passes its daily limit.</string>
 </resources>

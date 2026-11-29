@@ -12,6 +12,8 @@ import java.util.Calendar
 /** Reads per-app foreground time for today through UsageStatsManager. */
 object UsageTracker {
 
+    data class UsageWindow(val todayMinutes: Int, val intervalMinutes: Int)
+
     fun hasUsageAccess(context: Context): Boolean {
         val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
         val mode = appOps.unsafeCheckOpNoThrow(
@@ -58,6 +60,36 @@ object UsageTracker {
         return (totalMillis / 60_000L).toInt()
     }
 
+    /** Reads usage events once for a set of apps, which keeps the home-screen widget responsive. */
+    fun minutesUsedToday(context: Context, packageNames: Collection<String>): Map<String, Int> {
+        if (packageNames.isEmpty() || !hasUsageAccess(context)) return emptyMap()
+        val requested = packageNames.toSet()
+        val usm = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+        val startOfDay = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val now = System.currentTimeMillis()
+        val events = usm.queryEvents(startOfDay, now)
+        val event = UsageEvents.Event()
+        val pointsByPackage = mutableMapOf<String, MutableList<UsageMath.Point>>()
+        while (events.hasNextEvent()) {
+            events.getNextEvent(event)
+            val packageName = event.packageName
+            if (packageName in requested && (event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND ||
+                        event.eventType == UsageEvents.Event.MOVE_TO_BACKGROUND)
+            ) {
+                pointsByPackage.getOrPut(packageName) { mutableListOf() }
+                    .add(UsageMath.Point(event.eventType, event.timeStamp))
+            }
+        }
+        return requested.associateWith { packageName ->
+            (UsageMath.foregroundMillis(pointsByPackage[packageName].orEmpty(), startOfDay, now) / 60_000L).toInt()
+        }
+    }
+
     /** Foreground minutes inside the current split window, counted from local midnight. */
     fun minutesUsedBetween(context: Context, packageName: String, startMillis: Long, endMillis: Long): Int {
         if (!hasUsageAccess(context) || endMillis <= startMillis) return 0
@@ -84,6 +116,38 @@ object UsageTracker {
             }
         }
         return (UsageMath.foregroundMillisBetween(points, intervalStart, now) / 60_000L).toInt()
+    }
+
+    /** Reads today's events once when enforcement needs both daily and split-window totals. */
+    fun usageTodayAndBetween(
+        context: Context,
+        packageName: String,
+        startMillis: Long,
+        endMillis: Long,
+    ): UsageWindow {
+        if (!hasUsageAccess(context)) return UsageWindow(0, 0)
+        val startOfDay = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val now = System.currentTimeMillis()
+        val intervalEnd = now.coerceAtMost(endMillis)
+        val intervalStart = startMillis.coerceAtLeast(startOfDay)
+        val usm = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+        val events = usm.queryEvents(startOfDay, now)
+        val event = UsageEvents.Event()
+        val points = mutableListOf<UsageMath.Point>()
+        while (events.hasNextEvent()) {
+            events.getNextEvent(event)
+            if (event.packageName == packageName &&
+                (event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND ||
+                    event.eventType == UsageEvents.Event.MOVE_TO_BACKGROUND)
+            ) points.add(UsageMath.Point(event.eventType, event.timeStamp))
+        }
+        val todayMillis = UsageMath.foregroundMillis(points, startOfDay, now)
+        val intervalMillis = if (intervalEnd > intervalStart) {
+            UsageMath.foregroundMillisBetween(points, intervalStart, intervalEnd)
+        } else 0L
+        return UsageWindow((todayMillis / 60_000L).toInt(), (intervalMillis / 60_000L).toInt())
     }
 
     /**

@@ -13,11 +13,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SegmentedButton
@@ -30,8 +32,9 @@ import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import com.deutschlock.app.ui.locale.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -41,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import com.deutschlock.app.data.BlockedAppsStore
@@ -67,10 +71,14 @@ fun SettingsScreen(
     onLiquidGlassAmoledChanged: (Boolean) -> Unit = {},
     onLiquidGlassFrostChanged: (Int) -> Unit = {},
     onLiquidGlassDistortionChanged: (Int) -> Unit = {},
+    onLanguageChanged: (String) -> Unit = {},
+    onQuizDirectionChanged: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
     var refresh by remember { mutableIntStateOf(0) }
     val level = remember(refresh) { store.quizLevel }
+    val language = remember(refresh) { store.appLanguage }
+    val direction = remember(refresh) { store.quizDirection }
     val sleepEnabled = remember(refresh) { store.sleepEnabled }
     val start = remember(refresh) { store.sleepStartMinutes }
     val end = remember(refresh) { store.sleepEndMinutes }
@@ -97,7 +105,22 @@ fun SettingsScreen(
             Text("Settings", style = MaterialTheme.typography.headlineMedium, color = primaryText)
             Text("Make DeutschLock work for your day.", style = MaterialTheme.typography.bodyMedium, color = secondaryText, modifier = Modifier.padding(top = 2.dp, bottom = 16.dp))
 
-            SettingsSection("Appearance", "01") {
+            SettingsSection("Language", "01") {
+                Text("App language", style = MaterialTheme.typography.titleSmall, color = primaryText)
+                Text("Choose the app language.", style = MaterialTheme.typography.bodySmall, color = secondaryText, modifier = Modifier.padding(top = 2.dp, bottom = 10.dp))
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    listOf("English" to BlockedAppsStore.LANGUAGE_ENGLISH, "العربية" to BlockedAppsStore.LANGUAGE_ARABIC).forEachIndexed { index, (label, value) ->
+                        SegmentedButton(
+                            selected = language == value,
+                            onClick = { store.appLanguage = value; onLanguageChanged(value); changed() },
+                            shape = SegmentedButtonDefaults.itemShape(index = index, count = 2),
+                            label = { Text(label) },
+                        )
+                    }
+                }
+            }
+
+            SettingsSection("Appearance", "02") {
                 Text("Theme", style = MaterialTheme.typography.titleSmall, color = primaryText)
                 Text("Choose how DeutschLock looks.", style = MaterialTheme.typography.bodySmall, color = secondaryText, modifier = Modifier.padding(top = 2.dp, bottom = 10.dp))
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -174,7 +197,38 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsSection("German practice", "02") {
+            SettingsSection("Language practice", "03") {
+                Text("Quiz direction", style = MaterialTheme.typography.titleSmall, color = primaryText)
+                Text("Choose which language you want to practice.", style = MaterialTheme.typography.bodySmall, color = secondaryText, modifier = Modifier.padding(top = 2.dp, bottom = 10.dp))
+                val directions = listOf(
+                    "Practice English with Arabic" to BlockedAppsStore.DIRECTION_ARA_TO_ENG,
+                    "Practice German with English" to BlockedAppsStore.DIRECTION_ENG_TO_DEU,
+                    "Practice German with Arabic" to BlockedAppsStore.DIRECTION_ARA_TO_DEU,
+                )
+                Column {
+                    directions.forEach { (label, value) ->
+                        val selected = direction == value
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                                .selectable(selected = selected, role = Role.RadioButton) {
+                                    store.quizDirection = value
+                                    onQuizDirectionChanged(value)
+                                    changed()
+                                },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                label,
+                                Modifier.weight(1f),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = primaryText,
+                                fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Normal,
+                            )
+                            RadioButton(selected = selected, onClick = null)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
                 Text("Quiz difficulty", style = MaterialTheme.typography.titleSmall, color = primaryText)
                 Text("Used when an app reaches its limit.", style = MaterialTheme.typography.bodySmall, color = secondaryText, modifier = Modifier.padding(top = 2.dp, bottom = 10.dp))
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -190,7 +244,7 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsSection("Quiet hours", "03") {
+            SettingsSection("Quiet hours", "04") {
                 SettingSwitchRow(
                     title = "Sleep schedule",
                     detail = "Pause selected apps overnight.",
@@ -205,7 +259,7 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsSection("Required access", "04") {
+            SettingsSection("Required access", "05") {
                 AccessRow("Usage access", if (usageAccess) "Connected" else "Needed to measure app time", usageAccess) {
                     context.startActivity(UsageTracker.usageAccessSettingsIntent())
                 }
@@ -215,7 +269,7 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsSection("About", "05") {
+            SettingsSection("About", "06") {
                 AboutCard()
             }
             Spacer(Modifier.height(24.dp + bottomOverlayPadding))

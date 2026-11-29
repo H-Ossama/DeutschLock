@@ -1,119 +1,71 @@
 # DeutschLock
 
-An Android app that locks your social media apps when your daily time limit runs out. To unlock 15 extra minutes, you pass a short German quiz. Less doomscrolling, more Deutsch.
+**Build healthier screen-time habits and turn a short language practice into a little more time.** DeutschLock is a native Android app that lets you choose apps, set daily limits, and optionally unlock a blocked app by answering a quick quiz.
 
-Built for personal use on a Samsung S24 Ultra (Android).
+> Your limits stay in your control. DeutschLock works on-device and has no account, ads, or network-dependent features.
 
-## How it works
+## What you can do
 
-1. You pick the apps to block (Instagram, TikTok, YouTube, ...). System apps are labeled and require confirmation before adding.
-2. You set a daily time limit per app.
-3. When time is up, DeutschLock covers the app with a lock screen - even if the app stays open, a periodic check (every 10 seconds) enforces the limit.
-4. To get back in, you answer 5 German questions at your chosen level (A1, A2 or mixed).
-   - 4 or 5 correct = 15 extra minutes, then the app locks again.
-   - Fewer than 4 = stays locked, new quiz available after 10 minutes.
-5. If something important comes up, use Quick peek for 5 minutes. It is available twice per local day, with a 2-hour cooldown between uses.
-6. The next day, app limits and the Quick peek allowance reset.
-
-## Features
-
-### Version 1 (current goal)
-- [x] Pick which apps to block, with system apps clearly labeled
-- [x] Daily time limit per app
-- [x] Lock screen that covers the app when time is up (event-driven + periodic enforcement)
-- [x] Home screen shows live usage, refreshes while visible, and shows whether blocking is actually on (usage access + accessibility service)
-- [x] Test lock action previews the lock and quiz flow without changing an app's limit
-- [x] Settings page gathers quiz level, sleep hours, and required access controls
-- [x] German quiz: 5 questions, 4 correct = 15 extra minutes; 120 questions (60 A1 + 60 A2), level selectable on Home
-- [x] Question formats: multiple choice, fill in the blank, and build-the-sentence word order
-- [x] No predictable quizzes: recent questions are avoided, answers are shuffled, difficulty is mixed within a round
-- [x] Spaced repetition: missed questions come back until you get them right twice in a row
-- [x] Automatic re-lock when the 15 minutes end
-- [x] Gentle friction, not a cage: cooldown after failed quizzes, limited tries, and a clearly labeled override. You can always turn DeutschLock off.
-
-### Device-test fixes (v0.2.0)
-- [x] Word-order quiz bug fixed: the word pool now comes from the bank's "words" field (the empty-chips bug)
-- [x] Question bank validated on load: a malformed question can no longer dead-end a quiz
-- [x] Lock service no longer keeps a stale foreground app while you are in DeutschLock (quiz cannot be interrupted by the lock), recovers the foreground app on reconnect, and enforces every 10 s
-- [x] App picker: real app icons, search, and All / Installed / System / Selected filters, with clearer selected states
-- [x] Home: real app icons, no negative "minutes left", uncapped over-limit percentage, clear locked / unlocked / over-limit wording
-- [x] Limits: bigger stepper buttons that grey out at the min / max, app icons, and today's usage per app
-- [x] Quiz: scrollable layout for long questions and large fonts, clearer Check button, Clear action for word-order answers
-- [x] Stable debug signing key committed, so each new CI APK installs as an update over the previous one
-
-### Version 2 (current)
-- [x] Stats screen: select a day to see app use against limits, with German answer history and weekly accuracy
-- [x] Home dashboard with clear total use, remaining time, blocking status, and per-app usage
-- [x] Dark and light theme setting
-- [x] Optional iOS-inspired Liquid Glass appearance with an elastic, expanding refractive navigation lens, drag-preview tabs that open on release, content-safe scrolling, adjustable frost and liquid distortion, and AMOLED-black option
-- [x] Lock-screen Quick peek: 5-minute access, twice per local day, with a 2-hour cooldown between uses
-- [x] Sleep mode: optional nightly window (default 23:00-07:00, adjustable) locks blocked apps regardless of usage, no quizzes until morning
-- [x] Home-screen widget: today's usage vs limits at a glance, per-app numbers, taps through to the app
-- [ ] Quiz level B1 (later)
-- [ ] Long-term spaced repetition scheduling (days, not just rounds) (later)
+- **Choose apps and set limits.** Search installed apps, filter by installed/system/selected, and set a separate daily allowance for each app. System apps require confirmation before they are added.
+- **See what is happening.** The home screen shows today's usage, selected-app limits, and whether the permissions needed for blocking are active. Stats include weekly usage and quiz practice.
+- **Practice English and German.** Choose English-to-German, Arabic-to-German, or Arabic-to-English vocabulary practice. German grammar practice also offers A1, A2, and mixed levels, with multiple-choice, fill-in-the-blank, and word-order questions.
+- **Choose your language and look.** First-run setup and Settings offer English or Arabic, Dark or Light, and Liquid Glass appearance. Arabic uses a right-to-left layout. The glass appearance includes AMOLED black, frost, and distortion controls.
+- **Use optional guardrails.** Sleep hours can pause selected apps overnight. Quick peek offers five minutes of access, up to twice per local day, with a two-hour cooldown. Per-app reminders can warn before a limit.
+- **Keep the choice yours.** A passed German quiz grants 15 minutes. Missed answers can return in later rounds; a cooldown follows a failed quiz. A clearly labeled override and blocking controls remain available.
+- **Check in at a glance.** Home-screen widgets show usage, review prompts, and progress.
 
 ## Screenshots
 
-Captured from DeutschLock running on a Samsung S24 Ultra. The app uses a light theme in these examples; switch to Dark in Settings to use the dark theme.
+The Limits screenshot below was captured from DeutschLock running on a connected Samsung phone. Other screenshots show the app's main areas.
 
-| Home | Stats | Daily limits |
+| Today | Limits | Apps |
 |---|---|---|
-| <img src="docs/screenshots/home.png" width="220" alt="DeutschLock home dashboard showing today's app usage and limits"> | <img src="docs/screenshots/stats.png" width="220" alt="Weekly stats with a selected day and per-app usage"> | <img src="docs/screenshots/limits.png" width="220" alt="Daily limits for selected apps"> |
+| <img src="docs/screenshots/home.png" width="240" alt="Today dashboard with usage and selected app limits"> | <img src="docs/screenshots/limits.png" width="240" alt="Daily limits with app usage and the blue add and done icon actions"> | <img src="docs/screenshots/apps.png" width="240" alt="Searchable installed-app picker with filters"> |
 
-| Apps | Settings | Preview lock |
+| Stats | Settings | Lock preview |
 |---|---|---|
-| <img src="docs/screenshots/apps.png" width="220" alt="Installed apps picker with selected apps"> | <img src="docs/screenshots/settings.png" width="220" alt="Settings for theme, quiz difficulty, sleep schedule, and required access"> | <img src="docs/screenshots/lock.png" width="220" alt="Preview lock screen with German quiz and Quick peek options"> |
+| <img src="docs/screenshots/stats.png" width="240" alt="Weekly app usage and quiz statistics"> | <img src="docs/screenshots/settings.png" width="240" alt="Theme, quiz, sleep, and permission settings"> | <img src="docs/screenshots/lock.png" width="240" alt="App lock screen with quiz and Quick peek options"> |
 
-## Tech stack
+## Getting started
 
-- **Language:** Kotlin
-- **UI:** Jetpack Compose, Material 3
-- **Blocking:** Accessibility Service (detects the foreground app, re-checks every 10 s, recovers foreground state on reconnect) + full-screen lock activity; UsageStatsManager event stream for accurate daily usage
-- **Friction:** quiz cooldown and try limits, a limited Quick peek, and a clearly labeled home override - you stay in control. No uninstall or disable blocking.
-- **Quiz:** local question bank (JSON), 120 questions across A1 and A2 in three formats, with recency avoidance and spaced repetition for misses
-- **Tests:** the decision logic (usage math, locking, quiz rounds, readiness, friction, unlocks, spaced repetition) is pure Kotlin and unit-tested; CI runs them on every push
-- **Min SDK:** Android 10+ (target: latest)
+1. Open DeutschLock and choose your app language, appearance, and quiz direction.
+2. Select apps and set the daily time you want for each one.
+3. In Android Settings, grant **Usage access** and enable the **DeutschLock accessibility service**. These permissions are required to measure usage and show the lock screen.
+4. Return to DeutschLock to check that access is active. Blocking can be turned off whenever you choose.
 
-## Design
+## Quiz rules
 
-The native UI uses the Centre Rail Reference direction: warm bone paper, iron-black text, restrained rubric red, fine rules, and a narrow annotation rail connecting usage values to app names and limits. Standard Material 3 navigation and controls keep the app familiar to use. The interface follows the system light or dark appearance and keeps all product data on-device.
-
-- Home: daily use, remaining time, enforcement status, and selected apps in annotated rows
-- Apps and Limits: searchable app selection and per-app daily allowances
-- Stats: weekly app usage, under-limit streak, and German practice totals
-- Quiz and lock: clear time-limit state, short German practice, and an always-visible override
-- Sleep hours and home-screen widget remain available
-- No ads, accounts, or network-dependent flows
-
-## Install from CI
-
-After a push build succeeds, download the `deutschlock-debug-apk` artifact from its run in the GitHub Actions tab. Two things to know:
-
-- **Play Protect may warn** about the install. That is normal for any sideloaded APK that is not yet known to Google, especially one using an accessibility service; it is not a malware verdict. Use "Install anyway" if you trust this repo.
-- The APK is signed with a committed **debug** key (`deutschlock-debug.keystore`, standard public credentials). The stable key means each new CI build installs as an update over the previous one. It is a test build, not a production release.
-
-## Status
-
-Version 1 code is complete and has been through two review passes (enforcement reliability, permission readiness, lock-state consistency, quiz depth and formats, test coverage). Builds run in CI on every push (GitHub Actions: unit tests, debug APK, and unsigned release APK, see the Actions tab). v0.1.0 was device-tested on a Samsung S24 Ultra; the findings are fixed in v0.2.0, which the device test confirmed. v1.3.0 includes the refreshed dashboard, stats, limited Quick peek access, and an About section. See [TODO.md](TODO.md) for the build plan.
-
-## Build a release APK
-
-Run `./gradlew assembleRelease` (Windows: `gradlew.bat assembleRelease`). The output is `app/build/outputs/apk/release/app-release-unsigned.apk`. A production signing key is not configured in this repository, so this artifact is unsigned and cannot be distributed as a signed store release.
+- A round has five questions. Get at least four right to earn 15 minutes.
+- German practice has A1, A2, and mixed levels, plus multiple-choice, fill-in-the-blank, and word-order formats.
+- English-to-German, Arabic-to-German, and Arabic-to-English use bundled vocabulary sets.
+- Recent German questions are avoided when possible. Missed questions can be repeated until answered correctly twice in a row.
+- B1 content and long-term, day-based spaced repetition are not implemented yet.
 
 ## Build
 
-1. Clone this repo and open it in Android Studio (Hedgehog or newer).
-2. Use JDK 17. The Gradle wrapper (Gradle 8.9) is included, so `./gradlew` works out of the box.
-3. Run `./gradlew assembleDebug` or install from Android Studio.
-4. On the phone, grant Usage Access and enable the DeutschLock accessibility service when prompted in Android Settings.
+**Requirements:** Android Studio, JDK 17, Android SDK, and the included Gradle wrapper.
 
-## Distribution notes (for a future public release)
+```powershell
+\.\gradlew.bat :app:assembleDebug
+```
 
-These do not matter for a privately installed APK, but they will for Google Play:
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. On Windows, open the project in Android Studio or install that APK on a test device. Android 10 or newer is required.
 
-- **Accessibility API policy:** DeutschLock uses an accessibility service for app blocking, which is not an accessibility-tool use case. Play requires a prominent disclosure and justification for that, and approval is not guaranteed.
-- **Broad package visibility:** the app picker uses `QUERY_ALL_PACKAGES`, which Play restricts; a release would need the declared justification or a narrower query.
+## Technical overview
 
-## Workflow
+- **Platform:** Kotlin, Jetpack Compose, Material 3
+- **App blocking:** Accessibility Service with periodic foreground-app checks
+- **Usage measurement:** Android UsageStatsManager
+- **Storage:** Local preferences and bundled quiz data; no account or remote service
+- **Widgets:** Usage, review, and progress widgets
+- **Tests:** Kotlin unit tests for usage math, locking, quiz rounds, sleep schedules, unlocks, and related decision logic
 
-Version 1 is built in phases. Each phase is pushed separately when done. See [TODO.md](TODO.md).
+## Sideloading and release notes
+
+The debug APK uses the repository's stable development signing key so successive debug builds can install as updates. It is for development and testing, not a production release. A release APK is unsigned unless a production signing key is configured.
+
+The app uses Android's accessibility service for app blocking and broad package visibility to populate the app picker. Review the applicable Google Play requirements before preparing a public store release.
+
+## Project notes
+
+See [PRODUCT.md](PRODUCT.md) for product context and [TODO.md](TODO.md) for planned work.

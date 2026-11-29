@@ -64,14 +64,20 @@ class LockScreenAccessibilityService : AccessibilityService() {
         val sleeping = isSleepingNow()
         // During sleep hours a quiz unlock does not open the app.
         val unlocked = !sleeping && unlocks.isUnlocked(pkg)
-        val used = UsageTracker.minutesUsedToday(this, pkg)
         val dailyLimit = store.dailyLimitMinutes(pkg)
         val splitCount = store.dailyLimitSplits(pkg)
         val nowMillis = System.currentTimeMillis()
         val activeStart = store.sleepEndMinutes
         val activeEnd = store.sleepStartMinutes
         val window = SplitScheduleLogic.currentWindow(dailyLimit, splitCount, nowMillis, activeStart, activeEnd)
-        val usedInWindow = if (window != null) UsageTracker.minutesUsedBetween(this, pkg, window.startAtMillis, window.endAtMillis) else 0
+        val usage = UsageTracker.usageTodayAndBetween(
+            this,
+            pkg,
+            window?.startAtMillis ?: nowMillis,
+            window?.endAtMillis ?: nowMillis,
+        )
+        val used = usage.todayMinutes
+        val usedInWindow = if (window != null) usage.intervalMinutes else 0
         val splitPause = !sleeping && !unlocked && splitCount > 1 && used < dailyLimit &&
             (window == null || usedInWindow >= window.allowanceMinutes)
         val nextWindowAt = if (splitPause) {
@@ -130,8 +136,8 @@ class LockScreenAccessibilityService : AccessibilityService() {
     override fun onInterrupt() {}
 
     companion object {
-        // 10s keeps the worst-case delay between crossing a limit (or an
-        // unlock expiring) and the lock appearing short, at a modest cost.
-        private const val CHECK_INTERVAL_MS = 10_000L
+        // Usage limits are measured in whole minutes; a 30s safety check keeps
+        // expiry enforcement responsive without repeatedly scanning all daily events.
+        private const val CHECK_INTERVAL_MS = 30_000L
     }
 }

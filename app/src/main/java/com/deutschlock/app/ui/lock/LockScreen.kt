@@ -4,19 +4,23 @@ import android.content.pm.PackageManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.deutschlock.app.ui.locale.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -41,6 +46,7 @@ import com.deutschlock.app.ui.theme.Hairline
 import com.deutschlock.app.ui.theme.RulingLabel
 import com.deutschlock.app.ui.theme.VerticalRail
 import com.deutschlock.app.ui.theme.LocalLiquidGlass
+import com.deutschlock.app.ui.theme.LocalLiquidGlassAmoled
 import com.deutschlock.app.data.QuickPeekLogic
 import com.deutschlock.app.data.FrictionLogic
 import kotlinx.coroutines.delay
@@ -123,47 +129,49 @@ fun LockScreen(
         else -> "Take the German quiz"
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(if (LocalLiquidGlass.current) androidx.compose.ui.graphics.Color.Transparent else SurfaceDark),
+    val glass = LocalLiquidGlass.current
+    val amoled = LocalLiquidGlassAmoled.current
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxSize().background(if (glass && amoled) Color.Black else if (glass) Color(0xFFF2F2F7) else SurfaceDark),
         contentAlignment = Alignment.Center,
     ) {
+        val compact = maxHeight < 760.dp
+        val sideInset = if (maxWidth < 380.dp) 16.dp else 24.dp
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = if (LocalLiquidGlass.current) {
+            verticalArrangement = if (glass) Arrangement.spacedBy(if (compact) 9.dp else 14.dp) else Arrangement.Center,
+            modifier = if (glass) {
                 Modifier.fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .clip(MaterialTheme.shapes.large)
-                    .background(SurfaceDark)
-                    .padding(24.dp)
+                    .heightIn(max = (maxHeight - 32.dp).coerceAtLeast(1.dp))
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = sideInset, vertical = if (compact) 20.dp else 28.dp)
             } else Modifier.padding(32.dp),
         ) {
             if (previewMode) {
                 RulingLabel("TEST", if (sleepMode) "Quiet hours" else "Daily limit")
                 Spacer(Modifier.height(6.dp))
-                Text("Preview only · no app limit changed", style = MaterialTheme.typography.labelMedium, color = BrandViolet)
+                Text("Preview only · no app limit changed", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
             } else {
                 RulingLabel("01", when { sleepMode -> "Quiet hours"; splitPause -> "Access window"; else -> "Daily limit" })
             }
-            Spacer(Modifier.height(18.dp))
-            Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
+            if (!glass) Spacer(Modifier.height(18.dp))
+            Box(Modifier.size(if (compact && glass) 48.dp else 56.dp).clip(RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
                 val icon = com.deutschlock.app.util.rememberAppIcon(lockedPackage)
                 if (icon != null) androidx.compose.foundation.Image(icon, contentDescription = null, modifier = Modifier.fillMaxSize())
                 else Text(appLabel.take(1), style = MaterialTheme.typography.headlineMedium, color = BrandViolet)
             }
-            Spacer(Modifier.height(14.dp))
+            if (!glass) Spacer(Modifier.height(14.dp))
             Text(
                 text = when { sleepMode -> "Sleep mode"; splitPause -> "Take a break"; else -> "Time's up" },
-                style = MaterialTheme.typography.headlineMedium,
+                style = if (glass) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineMedium,
                 color = com.deutschlock.app.ui.theme.OnSurfaceLight,
             )
-            Spacer(Modifier.height(8.dp))
-            Text(appLabel, style = MaterialTheme.typography.titleMedium, color = BrandViolet)
-            Spacer(Modifier.height(14.dp))
-            VerticalRail(Modifier.height(22.dp))
-            Spacer(Modifier.height(14.dp))
+            Text(appLabel, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+            if (!glass) Spacer(Modifier.height(14.dp))
+            if (!glass) {
+                VerticalRail(Modifier.height(22.dp))
+                Spacer(Modifier.height(14.dp))
+            }
             Text(
                 text = if (sleepMode) {
                     "$appLabel stays locked until $sleepEndLabel.\nNo quizzes now - get some rest."
@@ -180,19 +188,21 @@ fun LockScreen(
                 style = MaterialTheme.typography.bodyLarge,
                 color = OnSurfaceDim,
                 textAlign = TextAlign.Center,
+                modifier = if (glass) Modifier.padding(horizontal = 2.dp) else Modifier,
             )
-            Spacer(Modifier.height(32.dp))
+            if (!glass) Spacer(Modifier.height(32.dp))
             if (!sleepMode) {
                 Button(
                     onClick = onTakeQuiz,
                     enabled = !coolingDown && !outOfTries,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = BrandViolet,
-                        contentColor = androidx.compose.ui.graphics.Color.White,
-                        disabledContainerColor = BrandViolet.copy(alpha = 0.25f),
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = if (glass && amoled) Color(0xFF10233D) else if (glass) Color.White else Color.White,
+                        disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
                         disabledContentColor = OnSurfaceDim,
                     ),
                     shape = MaterialTheme.shapes.medium,
+                    modifier = if (glass) Modifier.fillMaxWidth() else Modifier,
                 ) {
                     Text(
                         text = buttonText,
@@ -200,7 +210,7 @@ fun LockScreen(
                         style = MaterialTheme.typography.titleMedium,
                     )
                 }
-                Spacer(Modifier.height(8.dp))
+                if (!glass) Spacer(Modifier.height(8.dp))
                 if (splitPause && !dailyLimitReached && splitWait == 0L) {
                     Button(
                         onClick = onResumeApp,
@@ -209,14 +219,14 @@ fun LockScreen(
                     ) {
                         Text("Continue to $appLabel", modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = MaterialTheme.typography.titleMedium)
                     }
-                    Spacer(Modifier.height(8.dp))
+                    if (!glass) Spacer(Modifier.height(8.dp))
                 }
                 Text(
                     text = "$triesLeft of ${FrictionLogic.MAX_TRIES_PER_HOUR} quiz tries left this hour",
                     style = MaterialTheme.typography.bodySmall,
                     color = OnSurfaceDim,
                 )
-                Spacer(Modifier.height(12.dp))
+                if (!glass) Spacer(Modifier.height(12.dp))
             }
             if (!sleepMode) {
                 androidx.compose.material3.OutlinedButton(
@@ -237,7 +247,7 @@ fun LockScreen(
                         style = MaterialTheme.typography.titleSmall,
                     )
                 }
-                Spacer(Modifier.height(6.dp))
+                if (!glass) Spacer(Modifier.height(6.dp))
                 Text(
                     text = when {
                         previewMode && quickPeekPreviewed -> "Preview only · no peek was used."
@@ -250,7 +260,7 @@ fun LockScreen(
                     color = OnSurfaceDim,
                     textAlign = TextAlign.Center,
                 )
-                Spacer(Modifier.height(12.dp))
+                if (!glass) Spacer(Modifier.height(12.dp))
             }
             TextButton(onClick = onGoHome) {
                 Text(

@@ -12,6 +12,8 @@ import androidx.compose.foundation.background
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.view.WindowCompat
 import com.deutschlock.app.data.BlockedAppsStore
 import com.deutschlock.app.data.FrictionManager
@@ -20,6 +22,7 @@ import com.deutschlock.app.data.QuizStatsStore
 import com.deutschlock.app.data.RecentQuestionsStore
 import com.deutschlock.app.data.UnlockManager
 import com.deutschlock.app.data.WrongAnswersStore
+import com.deutschlock.app.widget.DeutschLockWidgetProvider
 import com.deutschlock.app.ui.quiz.QuizScreen
 import com.deutschlock.app.ui.theme.DeutschLockTheme
 import com.deutschlock.app.ui.theme.BackgroundDark
@@ -51,7 +54,9 @@ class QuizActivity : ComponentActivity() {
             return
         }
         friction.recordQuizAttempt()
-        val level = when (BlockedAppsStore(this).quizLevel) {
+        val initialStore = BlockedAppsStore(this)
+        com.deutschlock.app.ui.locale.AppLanguage.update(initialStore.appLanguage)
+        val level = when (initialStore.quizLevel) {
             BlockedAppsStore.LEVEL_A1 -> BlockedAppsStore.LEVEL_A1
             BlockedAppsStore.LEVEL_A2 -> BlockedAppsStore.LEVEL_A2
             else -> null
@@ -62,6 +67,7 @@ class QuizActivity : ComponentActivity() {
             level = level,
             recentIds = recent.recentIds().toSet(),
             dueWrongIds = wrong.dueIds(),
+            direction = initialStore.quizDirection,
         )
         recent.record(questions.map { it.id })
         val unlocks = UnlockManager(this)
@@ -72,9 +78,11 @@ class QuizActivity : ComponentActivity() {
 
         fun recordFinished(passed: Boolean) {
             stats.recordQuiz(passed, correctCount, answeredCount, correctIds)
+            DeutschLockWidgetProvider.refreshAll(this)
         }
         setContent {
-            val store = BlockedAppsStore(this)
+            val store = initialStore
+            CompositionLocalProvider(LocalLayoutDirection provides if (com.deutschlock.app.ui.locale.AppLanguage.isArabic) LayoutDirection.Rtl else LayoutDirection.Ltr) {
             DeutschLockTheme(
                 dark = store.darkTheme,
                 liquidGlass = store.liquidGlassTheme,
@@ -103,6 +111,7 @@ class QuizActivity : ComponentActivity() {
                         }
                         QuizScreen(
                         questions = questions,
+                        direction = store.quizDirection,
                         onPassed = {
                             recordFinished(passed = true)
                             unlocks.grantUnlock(lockedPackage)
@@ -122,10 +131,12 @@ class QuizActivity : ComponentActivity() {
                                 correctIds.add(question.id)
                             }
                             wrong.record(question.id, correct)
+                            DeutschLockWidgetProvider.refreshAll(this@QuizActivity)
                         },
                         )
                     }
                 }
+            }
             }
         }
     }

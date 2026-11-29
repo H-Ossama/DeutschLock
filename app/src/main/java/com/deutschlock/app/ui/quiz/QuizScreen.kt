@@ -26,7 +26,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import com.deutschlock.app.ui.locale.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -70,6 +70,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun QuizScreen(
     questions: List<Question>,
+    direction: String = com.deutschlock.app.data.BlockedAppsStore.DIRECTION_ENG_TO_DEU,
     onPassed: () -> Unit,
     onFailed: () -> Unit,
     onQuestionResult: (Question, Boolean) -> Unit = { _, _ -> },
@@ -118,7 +119,13 @@ fun QuizScreen(
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                RulingLabel("A2", "German practice")
+                val directionLabel = when (direction) {
+                    com.deutschlock.app.data.BlockedAppsStore.DIRECTION_ARA_TO_DEU -> "AR → DE"
+                    com.deutschlock.app.data.BlockedAppsStore.DIRECTION_ARA_TO_ENG -> "AR → EN"
+                    com.deutschlock.app.data.BlockedAppsStore.DIRECTION_DEU_TO_ENG -> "DE → EN"
+                    else -> "EN → DE"
+                }
+                RulingLabel(directionLabel, "Language practice")
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Question ${index + 1} of ${questions.size}", style = MaterialTheme.typography.titleLarge, color = OnSurfaceLight, modifier = Modifier.weight(1f))

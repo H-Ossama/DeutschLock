@@ -54,7 +54,7 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import com.deutschlock.app.ui.locale.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -75,6 +75,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -88,6 +90,7 @@ import com.kyant.backdrop.effects.lens
 import com.kyant.backdrop.effects.vibrancy
 import com.kyant.backdrop.highlight.Highlight
 import com.deutschlock.app.data.BlockedAppsStore
+import com.deutschlock.app.widget.DeutschLockWidgetProvider
 import com.deutschlock.app.data.QuestionBank
 import com.deutschlock.app.ui.apps.AppPickerScreen
 import com.deutschlock.app.ui.home.HomeScreen
@@ -96,6 +99,8 @@ import com.deutschlock.app.ui.limits.AppControlSheet
 import com.deutschlock.app.ui.lock.LockScreen
 import com.deutschlock.app.ui.quiz.QuizScreen
 import com.deutschlock.app.ui.settings.SettingsScreen
+import com.deutschlock.app.ui.onboarding.WelcomeScreen
+import com.deutschlock.app.ui.locale.AppLanguage
 import com.deutschlock.app.ui.stats.StatsScreen
 import com.deutschlock.app.ui.theme.BackgroundDark
 import com.deutschlock.app.ui.theme.BrandViolet
@@ -111,20 +116,31 @@ import com.deutschlock.app.ui.theme.OnSurfaceDim
 import com.deutschlock.app.ui.theme.SurfaceDark
 
 private enum class Screen(val label: String) {
-    Home("Today"), PickApps("Apps"), Limits("Limits"), Stats("Stats"), Settings("Settings"), LockPreview("Lock preview"), QuizPreview("Quiz preview"),
+    Welcome("Welcome"), Home("Today"), PickApps("Apps"), Limits("Limits"), Stats("Stats"), Settings("Settings"), LockPreview("Lock preview"), QuizPreview("Quiz preview"),
 }
 
 class MainActivity : ComponentActivity() {
+    companion object { const val EXTRA_WIDGET_SCREEN = "widget_screen" }
+
+    override fun onResume() {
+        super.onResume()
+        DeutschLockWidgetProvider.refreshAll(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val store = BlockedAppsStore(this)
+        AppLanguage.update(store.appLanguage)
         setContent {
             var darkTheme by remember { mutableStateOf(store.darkTheme) }
             var liquidGlass by remember { mutableStateOf(store.liquidGlassTheme) }
             var glassAmoled by remember { mutableStateOf(store.liquidGlassAmoled) }
             var glassFrostPreference by remember { mutableStateOf(store.liquidGlassFrost) }
             var glassDistortionPreference by remember { mutableStateOf(store.liquidGlassDistortion) }
+            var appLanguage by remember { mutableStateOf(store.appLanguage) }
+            var quizDirection by remember { mutableStateOf(store.quizDirection) }
+            var onboardingStep by remember { mutableIntStateOf(0) }
             SideEffect {
                 WindowCompat.getInsetsController(window, window.decorView).apply {
                     val useDarkSystemBars = if (liquidGlass) glassAmoled else darkTheme
@@ -132,6 +148,7 @@ class MainActivity : ComponentActivity() {
                     isAppearanceLightNavigationBars = !useDarkSystemBars
                 }
             }
+            CompositionLocalProvider(LocalLayoutDirection provides if (AppLanguage.isArabic) LayoutDirection.Rtl else LayoutDirection.Ltr) {
             DeutschLockTheme(
                 dark = darkTheme,
                 liquidGlass = liquidGlass,
@@ -139,10 +156,18 @@ class MainActivity : ComponentActivity() {
                 glassFrost = glassFrostPreference,
                 glassDistortion = glassDistortionPreference,
             ) {
-                var screen by remember { mutableStateOf(Screen.Home) }
+                var screen by remember {
+                    mutableStateOf(
+                        when (intent.getStringExtra(EXTRA_WIDGET_SCREEN)) {
+                            "Quiz" -> Screen.QuizPreview
+                            "Stats" -> Screen.Stats
+                            else -> if (store.onboardingComplete) Screen.Home else Screen.Welcome
+                        },
+                    )
+                }
                 var editingAppPackage by remember { mutableStateOf<String?>(null) }
                 var appControlsRevision by remember { mutableIntStateOf(0) }
-                BackHandler(enabled = screen != Screen.Home && editingAppPackage == null) { screen = Screen.Home }
+                BackHandler(enabled = screen !in setOf(Screen.Home, Screen.Welcome) && editingAppPackage == null) { screen = Screen.Home }
                 val expanded = LocalConfiguration.current.screenWidthDp >= 600
                 val glassEnabled = LocalLiquidGlass.current
                 val destinations = if (glassEnabled) {
@@ -172,7 +197,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     containerColor = if (glassEnabled) Color.Transparent else BackgroundDark,
                     bottomBar = {
-                        if (!glassEnabled && !expanded && screen !in setOf(Screen.LockPreview, Screen.QuizPreview)) {
+                        if (!glassEnabled && !expanded && screen !in setOf(Screen.Welcome, Screen.LockPreview, Screen.QuizPreview)) {
                             Column {
                                 Hairline()
                                 NavigationBar(
@@ -216,14 +241,14 @@ class MainActivity : ComponentActivity() {
                     },
                 ) { innerPadding ->
                     val glassContentPadding = if (
-                        glassEnabled && !expanded && screen !in setOf(Screen.LockPreview, Screen.QuizPreview)
+                        glassEnabled && !expanded && screen !in setOf(Screen.Welcome, Screen.LockPreview, Screen.QuizPreview)
                     ) {
                         96.dp
                     } else {
                         0.dp
                     }
                     Row(Modifier.fillMaxSize().padding(innerPadding)) {
-                        if (expanded && screen !in setOf(Screen.LockPreview, Screen.QuizPreview)) {
+                        if (expanded && screen !in setOf(Screen.Welcome, Screen.LockPreview, Screen.QuizPreview)) {
                             NavigationRail(containerColor = if (glassEnabled) Color.Transparent else SurfaceDark, contentColor = OnSurfaceDim) {
                                 destinations.forEach { (destination, icon) ->
                                     val selected = screen == destination
@@ -247,6 +272,33 @@ class MainActivity : ComponentActivity() {
                         Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
                             Box(Modifier.fillMaxSize().widthIn(max = 840.dp)) {
                             when (screen) {
+                                Screen.Welcome -> WelcomeScreen(
+                                    step = onboardingStep,
+                                    language = appLanguage,
+                                    darkTheme = darkTheme,
+                                    liquidGlass = liquidGlass,
+                                    direction = quizDirection,
+                                    onLanguage = { selected ->
+                                        appLanguage = selected
+                                        store.appLanguage = selected
+                                        AppLanguage.update(selected)
+                                    },
+                                    onTheme = { dark, glass ->
+                                        darkTheme = dark
+                                        liquidGlass = glass
+                                        glassAmoled = false
+                                        store.darkTheme = dark
+                                        store.liquidGlassTheme = glass
+                                        store.liquidGlassAmoled = false
+                                    },
+                                    onDirection = { selected -> quizDirection = selected; store.quizDirection = selected },
+                                    onBack = { onboardingStep = (onboardingStep - 1).coerceAtLeast(0) },
+                                    onContinue = {
+                                        if (onboardingStep < 2) onboardingStep++
+                                        else { store.onboardingComplete = true; screen = Screen.Home }
+                                    },
+                                    onSkip = { store.onboardingComplete = true; screen = Screen.Home },
+                                )
                                 Screen.Home -> HomeScreen(
                                     store = store,
                                     onPickApps = { screen = Screen.PickApps },
@@ -278,6 +330,8 @@ class MainActivity : ComponentActivity() {
                             onLiquidGlassAmoledChanged = { glassAmoled = it },
                             onLiquidGlassFrostChanged = { glassFrostPreference = it },
                                     onLiquidGlassDistortionChanged = { glassDistortionPreference = it },
+                                    onLanguageChanged = { selected -> appLanguage = selected; store.appLanguage = selected; AppLanguage.update(selected) },
+                                    onQuizDirectionChanged = { selected -> quizDirection = selected; store.quizDirection = selected },
                                 )
                                 Screen.LockPreview -> LockScreen(
                                     lockedPackage = store.blockedPackages.sorted().firstOrNull() ?: "com.android.settings",
@@ -288,7 +342,8 @@ class MainActivity : ComponentActivity() {
                                     onGoHome = { screen = Screen.Home },
                                 )
                                 Screen.QuizPreview -> QuizScreen(
-                                    questions = remember { QuestionBank(this@MainActivity).draw(level = store.quizLevel) },
+                                    questions = remember(quizDirection) { QuestionBank(this@MainActivity).draw(level = store.quizLevel, direction = quizDirection) },
+                                    direction = quizDirection,
                                     onPassed = { screen = Screen.Home },
                                     onFailed = { screen = Screen.Home },
                                 )
@@ -298,7 +353,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                     }
-                    if (glassEnabled && !expanded && screen !in setOf(Screen.LockPreview, Screen.QuizPreview)) {
+                    if (glassEnabled && !expanded && screen !in setOf(Screen.Welcome, Screen.LockPreview, Screen.QuizPreview)) {
                         GlassBottomNavigationBar(
                             backdrop = backdrop,
                             items = listOf(
@@ -327,6 +382,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 }
+            }
             }
         }
     }

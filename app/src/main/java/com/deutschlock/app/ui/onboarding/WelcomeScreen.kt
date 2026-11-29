@@ -329,7 +329,16 @@ private fun DirectionChoices(direction: String, accent: Color, glass: Boolean, d
     ChoiceGroup(glass, dark, RoundedCornerShape(20.dp)) {
         Column {
             DirectionChoice(
-                label = "English to German",
+                label = "Practice English with Arabic",
+                detail = "Choose the English meaning of an Arabic word.",
+                icon = Icons.Rounded.Translate,
+                selected = direction == BlockedAppsStore.DIRECTION_ARA_TO_ENG,
+                accent = accent,
+                onClick = { onSelect(BlockedAppsStore.DIRECTION_ARA_TO_ENG) },
+            )
+            Box(Modifier.fillMaxWidth().padding(start = 58.dp).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
+            DirectionChoice(
+                label = "Practice German with English",
                 detail = "Practice German words from English prompts.",
                 icon = Icons.Rounded.Translate,
                 selected = direction == BlockedAppsStore.DIRECTION_ENG_TO_DEU,
@@ -338,12 +347,12 @@ private fun DirectionChoices(direction: String, accent: Color, glass: Boolean, d
             )
             Box(Modifier.fillMaxWidth().padding(start = 58.dp).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
             DirectionChoice(
-                label = "German to English",
-                detail = "Practice English words from German prompts.",
+                label = "Practice German with Arabic",
+                detail = "Practice German words from Arabic prompts.",
                 icon = Icons.Rounded.Language,
-                selected = direction == BlockedAppsStore.DIRECTION_DEU_TO_ENG,
+                selected = direction == BlockedAppsStore.DIRECTION_ARA_TO_DEU,
                 accent = accent,
-                onClick = { onSelect(BlockedAppsStore.DIRECTION_DEU_TO_ENG) },
+                onClick = { onSelect(BlockedAppsStore.DIRECTION_ARA_TO_DEU) },
             )
         }
     }
