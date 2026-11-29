@@ -16,6 +16,7 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -135,6 +136,9 @@ fun LiquidGlassGroup(
     Column(
         modifier = modifier
             .fillMaxWidth()
+            // Glass groups are individual cards. Keep a clear gutter when
+            // callers place several groups back-to-back in a screen column.
+            .then(if (glass) Modifier.padding(vertical = 10.dp) else Modifier)
             .then(
                 if (glass) {
                     Modifier

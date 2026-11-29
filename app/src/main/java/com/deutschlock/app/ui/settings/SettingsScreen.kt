@@ -3,6 +3,9 @@ package com.deutschlock.app.ui.settings
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
@@ -19,6 +24,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.WorkOutline
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +49,7 @@ import androidx.compose.ui.unit.Dp
 import com.deutschlock.app.data.BlockedAppsStore
 import com.deutschlock.app.sleep.SleepLogic
 import com.deutschlock.app.ui.theme.BrandViolet
+import com.deutschlock.app.ui.theme.BrandVioletSoft
 import com.deutschlock.app.ui.theme.Hairline
 import com.deutschlock.app.ui.theme.AppSlider
 import com.deutschlock.app.ui.theme.AppSwitch
@@ -255,29 +264,52 @@ fun SettingsScreen(
             RulingLabel("05", "About DeutschLock")
             Spacer(Modifier.height(12.dp))
             LiquidGlassGroup {
-                Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
-                    Text("DeutschLock", style = MaterialTheme.typography.titleLarge, color = OnSurfaceLight)
-                    Text(
-                        "Build healthier screen-time habits with app limits and quick German practice.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = OnSurfaceDim,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                    Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("App version", style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim, modifier = Modifier.weight(1f))
-                        Text("${com.deutschlock.app.BuildConfig.VERSION_NAME} · build ${com.deutschlock.app.BuildConfig.VERSION_CODE}", style = MaterialTheme.typography.labelLarge, color = OnSurfaceLight)
-                    }
-                    Spacer(Modifier.height(16.dp))
-                    Hairline()
-                    Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Person, contentDescription = null, tint = BrandViolet, modifier = Modifier.width(22.dp).height(22.dp))
-                        Column(Modifier.padding(start = 10.dp)) {
-                            Text("Oussama Hattan", style = MaterialTheme.typography.titleSmall, color = OnSurfaceLight)
-                            Text("Developer", style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
+                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(
+                            Modifier.size(64.dp).clip(RoundedCornerShape(20.dp)).background(BrandVioletSoft),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                        ) {
+                            Icon(Icons.Rounded.School, contentDescription = null, tint = BrandViolet, modifier = Modifier.size(30.dp))
+                        }
+                        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                            Text("DeutschLock", style = MaterialTheme.typography.headlineSmall, color = OnSurfaceLight)
+                            Text("Focus more. Learn a little German.", style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim, modifier = Modifier.padding(top = 2.dp))
+                        }
+                        Column(
+                            Modifier.clip(RoundedCornerShape(14.dp)).background(BrandVioletSoft).padding(horizontal = 11.dp, vertical = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text("BETA", style = MaterialTheme.typography.labelSmall, color = BrandViolet, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                            Text("1.8.4", style = MaterialTheme.typography.labelMedium, color = BrandViolet)
                         }
                     }
-                    ProfileLink("LinkedIn", "linkedin.com/in/H-Oussama", "https://www.linkedin.com/in/H-Oussama/", Icons.Rounded.WorkOutline)
-                    ProfileLink("GitHub", "github.com/H-Ossama", "https://github.com/H-Ossama", Icons.Rounded.Code)
+                    Text(
+                        "Build healthier screen-time habits with thoughtful app limits and quick German practice.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = OnSurfaceDim,
+                        modifier = Modifier.padding(top = 16.dp),
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AboutFeature(Icons.Rounded.Timer, "Daily limits")
+                        AboutFeature(Icons.Rounded.School, "Learn German")
+                        AboutFeature(Icons.Rounded.Shield, "Private")
+                    }
+                    Spacer(Modifier.height(18.dp))
+                    Hairline()
+                    Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Person, contentDescription = null, tint = BrandViolet, modifier = Modifier.size(22.dp))
+                        Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                            Text("Made by Oussama Hattan", style = MaterialTheme.typography.titleSmall, color = OnSurfaceLight)
+                            Text("Independent developer", style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        ProfileLink("LinkedIn", "linkedin.com/in/H-Oussama", "https://www.linkedin.com/in/H-Oussama/", Icons.Rounded.WorkOutline, Modifier.weight(1f))
+                        ProfileLink("GitHub", "github.com/H-Ossama", "https://github.com/H-Ossama", Icons.Rounded.Code, Modifier.weight(1f))
+                    }
                 }
             }
             Spacer(Modifier.height(32.dp + bottomOverlayPadding))
@@ -286,10 +318,22 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun ProfileLink(label: String, detail: String, url: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
+private fun AboutFeature(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String) {
+    Row(
+        Modifier.clip(RoundedCornerShape(14.dp)).background(BrandVioletSoft).padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = BrandViolet, modifier = Modifier.size(16.dp))
+        Text(label, style = MaterialTheme.typography.labelSmall, color = OnSurfaceLight)
+    }
+}
+
+@Composable
+private fun ProfileLink(label: String, detail: String, url: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     Row(
-        Modifier.fillMaxWidth()
+        modifier.fillMaxWidth()
             .height(52.dp)
             .clickable(role = Role.Button, onClickLabel = "Open $label profile") {
                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))

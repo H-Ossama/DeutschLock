@@ -12,8 +12,8 @@ android {
         applicationId = "com.deutschlock.app"
         minSdk = 29
         targetSdk = 35
-        versionCode = 130
-        versionName = "1.3.0"
+        versionCode = 184
+        versionName = "1.8.4 Beta"
     }
 
     signingConfigs {

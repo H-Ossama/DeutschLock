@@ -15,6 +15,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -235,30 +236,55 @@ fun StatsScreen(store: BlockedAppsStore, bottomOverlayPadding: Dp = 0.dp) {
                 Spacer(Modifier.height(24.dp))
                 Hairline()
                 Spacer(Modifier.height(22.dp))
-                Text("German practice", style = MaterialTheme.typography.headlineSmall, color = OnSurfaceLight)
-                Text("Correct answers and questions to review", style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim, modifier = Modifier.padding(top = 4.dp))
-                Spacer(Modifier.height(14.dp))
-                if (weekAnswers.isEmpty()) {
-                    Text("After your first quiz, each day will show how many answers were correct and how many to revisit.", style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim, modifier = Modifier.padding(top = 12.dp))
-                } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                        LegendMark(TimerGreen, "Correct")
-                        LegendMark(TimerRed, "Review")
-                        Spacer(Modifier.weight(1f))
-                        Text("$weekCorrect / ${weekAnswers.size} correct", style = MaterialTheme.typography.labelLarge, color = OnSurfaceLight)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("German practice", style = MaterialTheme.typography.headlineSmall, color = OnSurfaceLight)
+                        Text("Your quiz accuracy this week", style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim, modifier = Modifier.padding(top = 4.dp))
                     }
-                    Spacer(Modifier.height(10.dp))
-                    AnswerWeekChart(dayKeys, answersByDay, selectedDay, motionDuration) { selectedDay = it }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(weekAccuracy?.let { "$it%" } ?: "—", style = MaterialTheme.typography.headlineMedium, color = BrandViolet, fontWeight = FontWeight.Bold)
+                        Text("ACCURACY", style = MaterialTheme.typography.labelSmall, color = OnSurfaceDim)
+                    }
                 }
-                val selectedAnswers = answersByDay[selectedDay].orEmpty()
-                val correct = selectedAnswers.count { it.correct }
-                Text(
-                    if (selectedAnswers.isEmpty()) "No quiz answers on ${dateLabel(selectedDay, "MMM d")}."
-                    else "${dateLabel(selectedDay, "EEE, MMM d")} · $correct of ${selectedAnswers.size} correct · ${selectedAnswers.size - correct} to review",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
+                Spacer(Modifier.height(14.dp))
+                Column(
+                    Modifier.fillMaxWidth()
+                        .clip(MaterialTheme.shapes.large)
+                        .background(SurfaceDark)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
+                        .padding(16.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Last 7 days", style = MaterialTheme.typography.titleMedium, color = OnSurfaceLight, modifier = Modifier.weight(1f))
+                        LegendMark(TimerGreen, "Correct")
+                        Spacer(Modifier.width(12.dp))
+                        LegendMark(TimerRed, "Review")
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    if (weekAnswers.isEmpty()) {
+                        Column(
+                            Modifier.fillMaxWidth().height(124.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Text("Your practice will appear here", style = MaterialTheme.typography.titleSmall, color = OnSurfaceLight)
+                            Text("Complete a quiz to start your weekly chart.", style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim, modifier = Modifier.padding(top = 4.dp))
+                        }
+                    } else {
+                        AnswerWeekChart(dayKeys, answersByDay, selectedDay, motionDuration) { selectedDay = it }
+                        val selectedAnswers = answersByDay[selectedDay].orEmpty()
+                        val correct = selectedAnswers.count { it.correct }
+                        Spacer(Modifier.height(8.dp))
+                        Hairline()
+                        Text(
+                            if (selectedAnswers.isEmpty()) "No answers on ${dateLabel(selectedDay, "MMM d")}."
+                            else "${dateLabel(selectedDay, "EEE, MMM d")}  ·  $correct correct  ·  ${selectedAnswers.size - correct} to review",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = OnSurfaceDim,
+                            modifier = Modifier.padding(top = 10.dp),
+                        )
+                    }
+                }
                 Spacer(Modifier.height(22.dp))
                 Hairline()
                 Spacer(Modifier.height(20.dp))

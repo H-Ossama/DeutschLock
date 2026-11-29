@@ -177,13 +177,14 @@ private fun ChoiceQuestion(q: Question, onDone: (Boolean) -> Unit) {
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         QuestionCard(prompt = q.prompt)
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(if (LocalLiquidGlass.current) 30.dp else 24.dp))
         if (LocalLiquidGlass.current) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(MaterialTheme.shapes.large)
                     .background(SurfaceDark),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 q.options.forEachIndexed { i, option ->
                     val isCorrect = i == q.answerIndex
@@ -253,7 +254,7 @@ private fun ChoiceQuestion(q: Question, onDone: (Boolean) -> Unit) {
             ) {
                 Text(text = option, style = MaterialTheme.typography.titleMedium, color = OnSurfaceLight, modifier = Modifier.fillMaxWidth())
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(if (LocalLiquidGlass.current) 20.dp else 12.dp))
         }
         if (answered) {
             AnswerFeedback(
@@ -275,7 +276,7 @@ private fun OrderQuestion(q: Question, onDone: (Boolean) -> Unit) {
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         QuestionCard(prompt = q.prompt)
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(if (LocalLiquidGlass.current) 28.dp else 20.dp))
 
         // The sentence being built.
         FlowRow(
@@ -314,7 +315,7 @@ private fun OrderQuestion(q: Question, onDone: (Boolean) -> Unit) {
                 )
             }
         }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(if (LocalLiquidGlass.current) 28.dp else 20.dp))
 
         // The word pool.
         FlowRow(
@@ -331,7 +332,7 @@ private fun OrderQuestion(q: Question, onDone: (Boolean) -> Unit) {
                 )
             }
         }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(if (LocalLiquidGlass.current) 28.dp else 20.dp))
 
         if (submitted) {
             AnswerFeedback(
