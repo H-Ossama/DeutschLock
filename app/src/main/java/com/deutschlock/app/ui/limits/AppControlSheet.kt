@@ -107,7 +107,12 @@ fun AppControlSheet(
     onSave: () -> Unit,
 ) {
     val context = LocalContext.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    var sheetDragOffset by remember { mutableFloatStateOf(0f) }
+    var sheetIsDragging by remember { mutableStateOf(false) }
+    var snapBackJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     val pm = context.packageManager
     val appLabel = remember(packageName) {
         try {
@@ -120,7 +125,6 @@ fun AppControlSheet(
     val initialSplitCount = remember(packageName) { store.dailyLimitSplits(packageName) }
     val initialAllowance = remember(packageName) {
         store.dailyLimitMinutes(packageName).coerceIn(BlockedAppsStore.MIN_LIMIT_MINUTES, BlockedAppsStore.MAX_LIMIT_MINUTES)
-            .let { (it / BlockedAppsStore.LIMIT_STEP_MINUTES) * BlockedAppsStore.LIMIT_STEP_MINUTES }
     }
     var allowance by remember(packageName) { mutableIntStateOf(initialAllowance) }
     var splitCount by remember(packageName) { mutableIntStateOf(initialSplitCount) }
@@ -130,6 +134,7 @@ fun AppControlSheet(
     val splitSpacing = SplitScheduleLogic.windowSpacingMinutes(splitCount, activeStart, activeEnd)
     val windowAllowance = (allowance + splitCount - 1) / splitCount
     var alertMinutes by remember(packageName) { mutableIntStateOf(store.limitAlertMinutes(packageName)) }
+    var alertEnabled by remember(packageName) { mutableStateOf(alertMinutes > 0) }
     var blockingEnabled by remember(packageName) { mutableStateOf(packageName in store.blockedPackages) }
     var alertPermissionDenied by remember { mutableStateOf(false) }
     var alertSettingsRequested by remember { mutableStateOf(false) }
@@ -151,6 +156,7 @@ fun AppControlSheet(
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         alertPermissionDenied = !granted
         notificationsUnavailable = !granted
+        alertEnabled = granted
         if (granted && alertMinutes == 0) alertMinutes = DEFAULT_ALERT_MINUTES
     }
 
@@ -158,6 +164,7 @@ fun AppControlSheet(
         alertSettingsRequested = true
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             if (NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+                alertEnabled = true
                 if (alertMinutes == 0) alertMinutes = DEFAULT_ALERT_MINUTES
                 notificationsUnavailable = false
             } else {
@@ -165,6 +172,7 @@ fun AppControlSheet(
             }
         } else if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
             if (NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+                alertEnabled = true
                 if (alertMinutes == 0) alertMinutes = DEFAULT_ALERT_MINUTES
                 notificationsUnavailable = false
             } else {
@@ -176,22 +184,58 @@ fun AppControlSheet(
     }
 
     ModalBottomSheet(
+        modifier = Modifier.graphicsLayer { translationY = sheetDragOffset },
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        sheetGesturesEnabled = false,
         containerColor = EditorSurface,
         scrimColor = Color.Black.copy(alpha = 0.54f),
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         dragHandle = {
             Box(
                 Modifier
-                    .padding(top = 10.dp, bottom = 8.dp)
-                    .size(width = 36.dp, height = 5.dp)
-                    .clip(CircleShape)
-                    .background(Color(0xFF636366)),
-            )
+                    .fillMaxWidth()
+                    .height(42.dp)
+                    .draggable(
+                        orientation = Orientation.Vertical,
+                        state = rememberDraggableState { delta ->
+                            if (sheetIsDragging) sheetDragOffset = (sheetDragOffset + delta).coerceAtLeast(0f)
+                        },
+                        onDragStarted = {
+                            snapBackJob?.cancel()
+                            sheetIsDragging = true
+                        },
+                        onDragStopped = { velocity ->
+                            sheetIsDragging = false
+                            val dismiss = sheetDragOffset >= with(density) { 84.dp.toPx() } || velocity >= 900f
+                            if (dismiss) {
+                                scope.launch {
+                                    sheetState.hide()
+                                    onDismiss()
+                                }
+                            } else {
+                                val start = sheetDragOffset
+                                val returnAnimation = Animatable(start)
+                                snapBackJob = scope.launch {
+                                    returnAnimation.animateTo(
+                                        targetValue = 0f,
+                                        animationSpec = spring(dampingRatio = 0.82f, stiffness = 520f),
+                                        initialVelocity = velocity.coerceAtLeast(0f),
+                                    ) {
+                                        sheetDragOffset = value
+                                    }
+                                    sheetDragOffset = 0f
+                                }
+                            }
+                        },
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(Modifier.size(width = 36.dp, height = 5.dp).clip(CircleShape).background(Color(0xFF636366)))
+            }
         },
     ) {
-        val maxSheetHeight = LocalConfiguration.current.screenHeightDp.dp * 0.88f
+        val maxSheetHeight = LocalConfiguration.current.screenHeightDp.dp * 0.92f
         Column(
             Modifier
                 .fillMaxWidth()
@@ -204,9 +248,7 @@ fun AppControlSheet(
                 title = "App controls",
                 onCancel = onDismiss,
                 onSave = {
-                    val availableAlerts = allowedAlertMinutes(allowance)
-                    val normalizedAlert = availableAlerts.minByOrNull { abs(it - alertMinutes) } ?: DEFAULT_ALERT_MINUTES
-                    val alerts = if (alertMinutes > 0 && !notificationsUnavailable) normalizedAlert else 0
+                    val alerts = if (alertEnabled && !notificationsUnavailable) alertMinutes.coerceIn(0, BlockedAppsStore.MAX_LIMIT_ALERT_MINUTES) else 0
                     store.setDailyLimitMinutes(packageName, allowance)
                     store.setDailyLimitSplits(packageName, splitCount.coerceAtMost(allowance))
                     store.setLimitAlertMinutes(packageName, alerts)
@@ -243,7 +285,7 @@ fun AppControlSheet(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(220.dp)
+                    .height(180.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(EditorSurface),
                 contentAlignment = Alignment.Center,
@@ -251,24 +293,19 @@ fun AppControlSheet(
                 Box(
                     Modifier
                         .fillMaxWidth(0.88f)
-                        .height(44.dp)
+                        .height(36.dp)
                         .clip(CircleShape)
                         .background(EditorGroup),
                 )
                 val hours = allowance / 60
                 val minutes = allowance % 60
-                val minuteOptions = when (hours) {
-                    0 -> listOf(15, 30, 45)
-                    4 -> listOf(0)
-                    else -> listOf(0, 15, 30, 45)
-                }
                 Row(
                     Modifier.fillMaxSize(),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     WheelSelector(
-                        options = (0..4).toList(),
+                        options = (0..6).toList(),
                         selectedIndex = hours,
                         label = { "%02d".format(it) },
                         modifier = Modifier.weight(1f),
@@ -279,8 +316,8 @@ fun AppControlSheet(
                     )
                     Text("h", style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.SansSerif), color = EditorSecondary)
                     WheelSelector(
-                        options = minuteOptions,
-                        selectedIndex = minuteOptions.indexOf(minutes).coerceAtLeast(0),
+                        options = (0..59).toList(),
+                        selectedIndex = minutes,
                         label = { "%02d".format(it) },
                         modifier = Modifier.weight(1f),
                         onSelected = { minute ->
@@ -350,10 +387,11 @@ fun AppControlSheet(
                 EditorDivider()
                 EditorSwitchRow(
                     title = "Alert before limit",
-                    subtitle = if (alertMinutes > 0) "Send a notification before blocking" else "No advance notification",
-                    checked = alertMinutes > 0,
+                    subtitle = if (alertEnabled) "Send a notification before blocking" else "No advance notification",
+                    checked = alertEnabled,
                     onCheckedChange = { enabled ->
                         if (enabled) requestAlertPermission() else {
+                            alertEnabled = false
                             alertMinutes = 0
                             alertPermissionDenied = false
                             alertSettingsRequested = false
@@ -361,43 +399,41 @@ fun AppControlSheet(
                         }
                     },
                 )
-                if (alertMinutes > 0) {
-                    EditorDivider()
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        val choices = allowedAlertMinutes(allowance)
-                        val shownAlertMinutes = choices.minByOrNull { abs(it - alertMinutes) } ?: DEFAULT_ALERT_MINUTES
-                        Text("Notify me", style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.SansSerif), color = EditorText, modifier = Modifier.weight(1f))
-                        Text("${shownAlertMinutes} min before", style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.SansSerif), color = EditorOrange)
-                    }
-                    Row(
-                        Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        val choices = allowedAlertMinutes(allowance)
-                        val shownAlertMinutes = choices.minByOrNull { abs(it - alertMinutes) } ?: DEFAULT_ALERT_MINUTES
-                        choices.forEach { option ->
-                            FilterChip(
-                                selected = shownAlertMinutes == option,
-                                onClick = { alertMinutes = option },
-                                label = { Text("${option}m", style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.SansSerif)) },
-                                modifier = Modifier.weight(1f),
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = EditorOrange.copy(alpha = 0.20f),
-                                    selectedLabelColor = EditorOrange,
-                                    labelColor = EditorSecondary,
-                                ),
-                                border = FilterChipDefaults.filterChipBorder(
-                                    enabled = true,
-                                    selected = shownAlertMinutes == option,
-                                    borderColor = EditorRule,
-                                    selectedBorderColor = EditorOrange.copy(alpha = 0.7f),
-                                ),
-                            )
-                        }
-                    }
+                EditorDivider()
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Notify me", style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.SansSerif), color = EditorText, modifier = Modifier.weight(1f))
+                    Text(
+                        if (alertEnabled && alertMinutes > 0) "%02d min before".format(alertMinutes) else "Off",
+                        style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.SansSerif),
+                        color = EditorOrange,
+                    )
+                }
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(180.dp)
+                        .padding(horizontal = 16.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(EditorSurface),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(Modifier.fillMaxWidth(0.88f).height(36.dp).clip(CircleShape).background(EditorGroup))
+                    WheelSelector(
+                        options = (0..BlockedAppsStore.MAX_LIMIT_ALERT_MINUTES).toList(),
+                        selectedIndex = alertMinutes.coerceIn(0, BlockedAppsStore.MAX_LIMIT_ALERT_MINUTES),
+                        label = { "%02d".format(it) },
+                        onSelected = { alertMinutes = it },
+                        onSettled = { minutes ->
+                            if (minutes == 0) {
+                                alertEnabled = false
+                                alertSettingsRequested = false
+                            }
+                            else if (alertEnabled && notificationsUnavailable) requestAlertPermission()
+                        },
+                    )
                 }
             }
 
@@ -450,10 +486,12 @@ private fun WheelSelector(
     label: (Int) -> String,
     modifier: Modifier = Modifier,
     onSelected: (Int) -> Unit,
+    onSettled: (Int) -> Unit = {},
 ) {
     val safeSelectedIndex = selectedIndex.coerceIn(options.indices)
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = safeSelectedIndex)
     val onSelectedState by rememberUpdatedState(onSelected)
+    val onSettledState by rememberUpdatedState(onSettled)
     val flingBehavior = rememberSnapFlingBehavior(listState, snapPosition = SnapPosition.Center)
 
     LaunchedEffect(options) {
@@ -461,20 +499,33 @@ private fun WheelSelector(
     }
 
     LaunchedEffect(listState, options) {
+        var didScroll = false
         snapshotFlow {
             val layout = listState.layoutInfo
             val center = (layout.viewportStartOffset + layout.viewportEndOffset) / 2f
-            layout.visibleItemsInfo
+            val centeredItem = layout.visibleItemsInfo
                 .filter { it.index in 2 until options.size + 2 }
                 .minByOrNull { abs((it.offset + it.size / 2f) - center) }
                 ?.index?.minus(2)
+            listState.isScrollInProgress to centeredItem
         }
             .distinctUntilChanged()
-            .collect { index -> if (index != null) onSelectedState(options[index]) }
+            .collect { (scrolling, index) ->
+                if (scrolling) {
+                    didScroll = true
+                    if (index != null) onSelectedState(options[index])
+                } else if (didScroll) {
+                    if (index != null) {
+                        onSelectedState(options[index])
+                        onSettledState(options[index])
+                    }
+                    didScroll = false
+                }
+            }
     }
 
     LazyColumn(
-        modifier = modifier.height(220.dp),
+        modifier = modifier.height(180.dp),
         state = listState,
         flingBehavior = flingBehavior,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -484,7 +535,7 @@ private fun WheelSelector(
             val optionIndex = slot - 2
             if (optionIndex in options.indices) {
                 val selected = optionIndex == safeSelectedIndex
-                Box(Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().height(36.dp), contentAlignment = Alignment.Center) {
                     Text(
                         label(options[optionIndex]),
                         style = if (selected) {
@@ -497,7 +548,7 @@ private fun WheelSelector(
                     )
                 }
             } else {
-                Spacer(Modifier.fillMaxWidth().height(44.dp))
+                Spacer(Modifier.fillMaxWidth().height(36.dp))
             }
         }
     }

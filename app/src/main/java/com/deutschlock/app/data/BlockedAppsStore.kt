@@ -105,7 +105,7 @@ class BlockedAppsStore(context: Context) {
         private const val KEY_SLEEP_START = "sleep_start"
         private const val KEY_SLEEP_END = "sleep_end"
         const val DEFAULT_LIMIT_MINUTES = 60
-        const val MIN_LIMIT_MINUTES = 15
+        const val MIN_LIMIT_MINUTES = 0
         const val MAX_LIMIT_MINUTES = 419
         const val LIMIT_STEP_MINUTES = 15
         const val DEFAULT_LIMIT_ALERT_MINUTES = 0
