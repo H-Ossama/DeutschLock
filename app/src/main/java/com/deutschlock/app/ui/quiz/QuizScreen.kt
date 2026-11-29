@@ -80,7 +80,8 @@ fun QuizScreen(
         if (correct) score++
         onQuestionResult(q, correct)
         scope.launch {
-            delay(1400)
+            // Give the learner time to read the result and the correction.
+            delay(3000)
             if (index + 1 >= questions.size) {
                 finished = true
             } else {
@@ -119,7 +120,7 @@ fun QuizScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Question ${index + 1} of ${questions.size}", style = MaterialTheme.typography.titleLarge, color = OnSurfaceLight, modifier = Modifier.weight(1f))
                     VerticalRail(Modifier.height(28.dp))
-                    Text("${score} right", style = MaterialTheme.typography.labelLarge, color = BrandViolet, modifier = Modifier.padding(start = 10.dp))
+                    Text("Correct: $score / ${questions.size}", style = MaterialTheme.typography.labelLarge, color = BrandViolet, modifier = Modifier.padding(start = 10.dp))
                 }
                 Spacer(Modifier.height(10.dp))
                 QuizProgress(index = index, total = questions.size)
@@ -197,6 +198,13 @@ private fun ChoiceQuestion(q: Question, onDone: (Boolean) -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
         }
+        if (answered) {
+            AnswerFeedback(
+                correct = selected == q.answerIndex,
+                correctAnswer = q.options[q.answerIndex],
+            )
+            Spacer(Modifier.height(16.dp))
+        }
     }
 }
 
@@ -267,12 +275,10 @@ private fun OrderQuestion(q: Question, onDone: (Boolean) -> Unit) {
         }
         Spacer(Modifier.height(20.dp))
 
-        if (submitted && !correctSentence) {
-            Text(
-                text = q.answerWords.joinToString(" "),
-                style = MaterialTheme.typography.titleMedium,
-                color = TimerGreen,
-                textAlign = TextAlign.Center,
+        if (submitted) {
+            AnswerFeedback(
+                correct = correctSentence,
+                correctAnswer = q.answerWords.joinToString(" "),
             )
             Spacer(Modifier.height(12.dp))
         }
@@ -308,6 +314,36 @@ private fun OrderQuestion(q: Question, onDone: (Boolean) -> Unit) {
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun AnswerFeedback(correct: Boolean, correctAnswer: String) {
+    val accent = if (correct) TimerGreen else TimerRed
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(accent.copy(alpha = 0.14f), RoundedCornerShape(12.dp))
+            .border(2.dp, accent, RoundedCornerShape(12.dp))
+            .padding(horizontal = 18.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = if (correct) "✓  Correct!" else "✕  Not quite",
+            style = MaterialTheme.typography.titleLarge,
+            color = accent,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
+        if (!correct) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = "Correct answer: $correctAnswer",
+                style = MaterialTheme.typography.titleMedium,
+                color = OnSurfaceLight,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

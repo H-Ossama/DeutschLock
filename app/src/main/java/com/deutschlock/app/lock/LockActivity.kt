@@ -4,6 +4,10 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -13,6 +17,9 @@ import com.deutschlock.app.data.QuickPeekLogic
 import com.deutschlock.app.data.UnlockManager
 import com.deutschlock.app.ui.lock.LockScreen
 import com.deutschlock.app.ui.theme.DeutschLockTheme
+import com.deutschlock.app.ui.theme.LiquidGlassBackdrop
+import com.deutschlock.app.ui.theme.LocalLiquidGlass
+import com.deutschlock.app.ui.theme.BackgroundDark
 
 /**
  * Full-screen lock shown over a blocked app. Back stays inside the lock.
@@ -38,8 +45,18 @@ class LockActivity : ComponentActivity() {
         lockedPackage.value = intent.getStringExtra(EXTRA_LOCKED_PACKAGE).orEmpty()
         refreshFriction()
         setContent {
-            DeutschLockTheme {
-                LockScreen(
+            val store = com.deutschlock.app.data.BlockedAppsStore(this)
+            DeutschLockTheme(
+                dark = store.darkTheme,
+                liquidGlass = store.liquidGlassTheme,
+                amoled = store.liquidGlassAmoled,
+                glassFrost = store.liquidGlassFrost,
+                glassDistortion = store.liquidGlassDistortion,
+            ) {
+                Box(Modifier.fillMaxSize()) {
+                    if (LocalLiquidGlass.current) LiquidGlassBackdrop(dark = store.darkTheme)
+                    Box(Modifier.fillMaxSize().background(if (LocalLiquidGlass.current) androidx.compose.ui.graphics.Color.Transparent else BackgroundDark))
+                    LockScreen(
                     lockedPackage = lockedPackage.value,
                     cooldownSeconds = cooldownSeconds.longValue,
                     triesLeft = triesLeft.intValue,
@@ -50,7 +67,7 @@ class LockActivity : ComponentActivity() {
                     onTakeQuiz = {
                         if (friction.canStartQuiz()) {
                             startActivity(
-                                Intent(this, QuizActivity::class.java)
+                                Intent(this@LockActivity, QuizActivity::class.java)
                                     .putExtra(EXTRA_LOCKED_PACKAGE, lockedPackage.value)
                             )
                         }
@@ -58,7 +75,7 @@ class LockActivity : ComponentActivity() {
                     onQuickPeek = {
                         val packageName = lockedPackage.value
                         if (!sleepMode.value && quickPeeks.tryUse()) {
-                            UnlockManager(this).grantUnlock(packageName, QuickPeekLogic.DURATION_MINUTES)
+                            UnlockManager(this@LockActivity).grantUnlock(packageName, QuickPeekLogic.DURATION_MINUTES)
                             openLockedApp(packageName)
                         } else {
                             refreshQuickPeek()
@@ -70,7 +87,8 @@ class LockActivity : ComponentActivity() {
                         startActivity(home)
                         finish()
                     },
-                )
+                    )
+                }
             }
         }
     }

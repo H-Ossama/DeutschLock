@@ -45,6 +45,7 @@ Built for personal use on a Samsung S24 Ultra (Android).
 - [x] Stats screen: select a day to see app use against limits, with German answer history and weekly accuracy
 - [x] Home dashboard with clear total use, remaining time, blocking status, and per-app usage
 - [x] Dark and light theme setting
+- [x] Optional iOS-inspired Liquid Glass appearance with an elastic, expanding refractive navigation lens, drag-preview tabs that open on release, content-safe scrolling, adjustable frost and liquid distortion, and AMOLED-black option
 - [x] Lock-screen Quick peek: 5-minute access, twice per local day, with a 2-hour cooldown between uses
 - [x] Sleep mode: optional nightly window (default 23:00-07:00, adjustable) locks blocked apps regardless of usage, no quizzes until morning
 - [x] Home-screen widget: today's usage vs limits at a glance, per-app numbers, taps through to the app

@@ -43,9 +43,9 @@ class FrictionLogicTest {
     @Test
     fun `tries remaining never goes below zero`() {
         val hourStart = now
-        assertEquals(3, FrictionLogic.triesRemaining(0, hourStart, now))
-        assertEquals(1, FrictionLogic.triesRemaining(2, hourStart, now))
-        assertEquals(0, FrictionLogic.triesRemaining(5, hourStart, now))
+        assertEquals(5, FrictionLogic.triesRemaining(0, hourStart, now))
+        assertEquals(3, FrictionLogic.triesRemaining(2, hourStart, now))
+        assertEquals(0, FrictionLogic.triesRemaining(7, hourStart, now))
     }
 
     @Test
@@ -53,7 +53,7 @@ class FrictionLogicTest {
         val hourStart = now
         assertTrue(FrictionLogic.canStartQuiz(0L, 0, hourStart, now))
         assertFalse(FrictionLogic.canStartQuiz(now + 60_000L, 0, hourStart, now))
-        assertFalse(FrictionLogic.canStartQuiz(0L, 3, hourStart, now))
-        assertTrue(FrictionLogic.canStartQuiz(0L, 3, hourStart, now + FrictionLogic.HOUR_MS))
+        assertFalse(FrictionLogic.canStartQuiz(0L, 5, hourStart, now))
+        assertTrue(FrictionLogic.canStartQuiz(0L, 5, hourStart, now + FrictionLogic.HOUR_MS))
     }
 }

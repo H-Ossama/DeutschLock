@@ -7,7 +7,7 @@ package com.deutschlock.app.data
 object FrictionLogic {
 
     const val COOLDOWN_MINUTES = 10
-    const val MAX_TRIES_PER_HOUR = 3
+    const val MAX_TRIES_PER_HOUR = 5
     const val HOUR_MS = 3_600_000L
 
     fun cooldownRemainingSeconds(cooldownUntil: Long, now: Long): Long {

@@ -38,7 +38,9 @@ import com.deutschlock.app.ui.theme.SurfaceDark
 import com.deutschlock.app.ui.theme.Hairline
 import com.deutschlock.app.ui.theme.RulingLabel
 import com.deutschlock.app.ui.theme.VerticalRail
+import com.deutschlock.app.ui.theme.LocalLiquidGlass
 import com.deutschlock.app.data.QuickPeekLogic
+import com.deutschlock.app.data.FrictionLogic
 import kotlinx.coroutines.delay
 
 /**
@@ -103,7 +105,7 @@ fun LockScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(SurfaceDark),
+            .background(if (LocalLiquidGlass.current) androidx.compose.ui.graphics.Color.Transparent else SurfaceDark),
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -166,7 +168,7 @@ fun LockScreen(
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "$triesLeft of 3 quiz tries left this hour",
+                    text = "$triesLeft of ${FrictionLogic.MAX_TRIES_PER_HOUR} quiz tries left this hour",
                     style = MaterialTheme.typography.bodySmall,
                     color = OnSurfaceDim,
                 )

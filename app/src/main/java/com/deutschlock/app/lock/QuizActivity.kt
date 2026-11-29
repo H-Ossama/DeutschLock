@@ -3,7 +3,14 @@ package com.deutschlock.app.lock
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.background
+import androidx.compose.ui.Modifier
+import androidx.core.view.WindowCompat
 import com.deutschlock.app.data.BlockedAppsStore
 import com.deutschlock.app.data.FrictionManager
 import com.deutschlock.app.data.QuestionBank
@@ -13,6 +20,9 @@ import com.deutschlock.app.data.UnlockManager
 import com.deutschlock.app.data.WrongAnswersStore
 import com.deutschlock.app.ui.quiz.QuizScreen
 import com.deutschlock.app.ui.theme.DeutschLockTheme
+import com.deutschlock.app.ui.theme.BackgroundDark
+import com.deutschlock.app.ui.theme.LiquidGlassBackdrop
+import com.deutschlock.app.ui.theme.LocalLiquidGlass
 
 /**
  * The German quiz that earns unlock time.
@@ -26,6 +36,8 @@ class QuizActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
         val lockedPackage = intent.getStringExtra(LockActivity.EXTRA_LOCKED_PACKAGE).orEmpty()
         val friction = FrictionManager(this)
         if (!friction.canStartQuiz()) {
@@ -57,30 +69,45 @@ class QuizActivity : ComponentActivity() {
             stats.recordQuiz(passed, correctCount, answeredCount, correctIds)
         }
         setContent {
-            DeutschLockTheme(dark = BlockedAppsStore(this).darkTheme) {
-                QuizScreen(
-                    questions = questions,
-                    onPassed = {
-                        recordFinished(passed = true)
-                        unlocks.grantUnlock(lockedPackage)
-                        friction.recordPassedQuiz()
-                        openLockedApp(lockedPackage)
-                    },
-                    onFailed = {
-                        recordFinished(passed = false)
-                        friction.recordFailedQuiz()
-                        finish()
-                    },
-                    onQuestionResult = { question, correct ->
-                        stats.recordAnswer(question.id, correct)
-                        answeredCount++
-                        if (correct) {
-                            correctCount++
-                            correctIds.add(question.id)
-                        }
-                        wrong.record(question.id, correct)
-                    },
-                )
+            val store = BlockedAppsStore(this)
+            DeutschLockTheme(
+                dark = store.darkTheme,
+                liquidGlass = store.liquidGlassTheme,
+                amoled = store.liquidGlassAmoled,
+                glassFrost = store.liquidGlassFrost,
+                glassDistortion = store.liquidGlassDistortion,
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(BackgroundDark)
+                        .statusBarsPadding(),
+                ) {
+                    if (LocalLiquidGlass.current) LiquidGlassBackdrop(dark = store.darkTheme)
+                    QuizScreen(
+                        questions = questions,
+                        onPassed = {
+                            recordFinished(passed = true)
+                            unlocks.grantUnlock(lockedPackage)
+                            friction.recordPassedQuiz()
+                            openLockedApp(lockedPackage)
+                        },
+                        onFailed = {
+                            recordFinished(passed = false)
+                            friction.recordFailedQuiz()
+                            finish()
+                        },
+                        onQuestionResult = { question, correct ->
+                            stats.recordAnswer(question.id, correct)
+                            answeredCount++
+                            if (correct) {
+                                correctCount++
+                                correctIds.add(question.id)
+                            }
+                            wrong.record(question.id, correct)
+                        },
+                    )
+                }
             }
         }
     }
