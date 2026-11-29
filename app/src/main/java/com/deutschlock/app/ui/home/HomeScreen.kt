@@ -34,6 +34,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -58,12 +63,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.deutschlock.app.data.BlockedAppsStore
 import com.deutschlock.app.data.UnlockManager
+import com.deutschlock.app.data.QuizStatsStore
+import com.deutschlock.app.data.QuestionBank
+import com.deutschlock.app.stats.StatsLogic
 import com.deutschlock.app.sleep.SleepLogic
 import com.deutschlock.app.ui.theme.BackgroundDark
 import com.deutschlock.app.ui.theme.AppSwitch
@@ -89,6 +98,7 @@ import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.Calendar
 
 private data class BlockedAppRow(
     val packageName: String,
@@ -97,6 +107,7 @@ private data class BlockedAppRow(
     val dailyLimitMinutes: Int,
     val unlocked: Boolean,
     val unlockMinutesLeft: Int,
+    val dailyMinutes: Map<String, Int>,
 )
 
 private const val USAGE_REFRESH_MS = 30_000L
@@ -150,6 +161,7 @@ fun HomeScreen(
                     dailyLimitMinutes = store.dailyLimitMinutes(packageName),
                     unlocked = unlocked,
                     unlockMinutesLeft = if (unlocked) (unlocks.remainingSeconds(packageName) / 60).toInt() + 1 else 0,
+                    dailyMinutes = UsageTracker.dailyMinutes(context, packageName, 7),
                 )
             }.sortedBy { it.label.lowercase() }
         }
@@ -160,132 +172,123 @@ fun HomeScreen(
     val totalFraction = if (totalLimit > 0) (totalUsed.toFloat() / totalLimit).coerceIn(0f, 1f) else 0f
     val isOver = UsageDisplay.isOver(totalUsed, totalLimit)
     val reachedLimit = totalLimit > 0 && totalUsed == totalLimit
+    val dayFormat = remember { SimpleDateFormat("yyyy-MM-dd", Locale.US) }
+    val dayKeys = remember { (0 until 7).map { offset -> Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -offset) }.time.let(dayFormat::format) } }
+    val streak = if (rows.isEmpty() || !hasUsageAccess) 0 else StatsLogic.currentStreak(dayKeys.map { day -> rows.all { (it.dailyMinutes[day] ?: 0) < it.dailyLimitMinutes } })
+    val quizStats = remember { QuizStatsStore(context) }
+    val questionCount = remember { QuestionBank(context).all().size }
 
     Scaffold(containerColor = BackgroundDark) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 22.dp),
-            contentPadding = PaddingValues(bottom = bottomOverlayPadding),
-            verticalArrangement = Arrangement.spacedBy(0.dp),
-        ) {
+        LazyColumn(Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 20.dp), contentPadding = PaddingValues(top = 14.dp, bottom = bottomOverlayPadding + 16.dp)) {
             item {
-                Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(bottom = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Today", style = MaterialTheme.typography.headlineMedium, color = OnSurfaceLight)
-                        Text(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date()), style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim)
+                        Text(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date()), style = MaterialTheme.typography.labelLarge, color = OnSurfaceDim)
+                        Text("Today", style = MaterialTheme.typography.headlineLarge, color = OnSurfaceLight, fontWeight = FontWeight.Bold)
                     }
-                    TextButton(onClick = onTestLock, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Text("Preview lock", color = BrandViolet)
+                    TextButton(onClick = onTestLock, modifier = Modifier.heightIn(min = 48.dp)) { Text("Preview lock", color = BrandViolet) }
+                }
+                StreakCard(streak, rows.isNotEmpty(), hasUsageAccess)
+                Spacer(Modifier.height(14.dp))
+                UsageCard(totalUsed, totalLimit, totalFraction, isOver, reachedLimit, rows.size, rowsState == null, hasAccessibility && hasUsageAccess) {
+                    if (!hasUsageAccess) context.startActivity(UsageTracker.usageAccessSettingsIntent()) else context.startActivity(AccessibilityGate.settingsIntent())
+                }
+                AnimatedVisibility(visible = !hasUsageAccess || !hasAccessibility, enter = fadeIn(tween(MOTION_MS)) + expandVertically(tween(MOTION_MS)), exit = fadeOut(tween(MOTION_MS / 2)) + shrinkVertically(tween(MOTION_MS / 2))) {
+                    Column(Modifier.padding(top = 8.dp)) {
+                        if (!hasUsageAccess) PermissionNotice("Allow usage access", "Needed to measure app time.", "Grant access") { context.startActivity(UsageTracker.usageAccessSettingsIntent()) }
+                        if (!hasAccessibility) PermissionNotice("Turn on app blocking", "Needed to enforce your limits.", "Open settings") { context.startActivity(AccessibilityGate.settingsIntent()) }
                     }
                 }
-                Hairline()
-                Spacer(Modifier.height(18.dp))
-
-                LiquidGlassGroup {
-                Text("Your app time", style = MaterialTheme.typography.titleMedium, color = OnSurfaceDim, modifier = Modifier.padding(top = 12.dp))
-                Spacer(Modifier.height(4.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        AnimatedContent(
-                            targetState = totalUsed,
-                            transitionSpec = { fadeIn(tween(MOTION_MS)) togetherWith fadeOut(tween(MOTION_MS / 2)) },
-                            label = "Today's used minutes",
-                        ) { minutes ->
-                            Text("$minutes min", style = MaterialTheme.typography.headlineLarge, color = when {
-                                isOver -> TimerRed
-                                reachedLimit -> TimerAmber
-                                else -> OnSurfaceLight
-                            }, fontWeight = FontWeight.Medium)
-                        }
-                        Text(
-                            if (rowsState == null) "Updating activity…"
-                            else if (totalLimit == 0) "Choose apps to start tracking"
-                            else "used across ${rows.size} ${if (rows.size == 1) "app" else "apps"} · ${UsageDisplay.percentOfLimit(totalUsed, totalLimit)}% of daily limits",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = OnSurfaceDim,
-                        )
-                    }
-                    VerticalRail(Modifier.height(48.dp))
-                    Column(Modifier.width(94.dp).padding(start = 12.dp), horizontalAlignment = Alignment.End) {
-                        Text(
-                            when {
-                                totalLimit == 0 -> "—"
-                                isOver -> "${totalUsed - totalLimit}"
-                                else -> "${totalLimit - totalUsed}"
-                            },
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = if (isOver) TimerRed else BrandViolet,
-                            fontWeight = FontWeight.Medium,
-                        )
-                        Text(if (isOver) "MIN OVER" else "MIN LEFT", style = MaterialTheme.typography.labelSmall, color = OnSurfaceDim)
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                UsageMeasure(fraction = totalFraction, over = isOver, atLimit = reachedLimit)
-                Spacer(Modifier.height(12.dp))
-                BlockingStatus(hasAccessibility && hasUsageAccess, rows.size)
-                AnimatedVisibility(
-                    visible = !hasUsageAccess || !hasAccessibility,
-                    enter = fadeIn(tween(MOTION_MS)) + expandVertically(tween(MOTION_MS)),
-                    exit = fadeOut(tween(MOTION_MS / 2)) + shrinkVertically(tween(MOTION_MS / 2)),
-                ) {
-                    Column {
-                        if (!hasUsageAccess) {
-                            PermissionNotice(
-                                title = "Allow usage access",
-                                detail = "Needed to measure app time.",
-                                action = "Grant access",
-                                onClick = { context.startActivity(UsageTracker.usageAccessSettingsIntent()) },
-                            )
-                        }
-                        if (!hasAccessibility) {
-                            PermissionNotice(
-                                title = "Turn on app blocking",
-                                detail = "Needed to enforce your limits.",
-                                action = "Open settings",
-                                onClick = { context.startActivity(AccessibilityGate.settingsIntent()) },
-                            )
-                        }
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                }
-                Spacer(Modifier.height(24.dp))
-                Hairline()
-                Spacer(Modifier.height(16.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Your apps", style = MaterialTheme.typography.headlineSmall, color = OnSurfaceLight)
-                        Text("Daily use compared with each limit", style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
-                    }
-                    TextButton(onClick = onPickApps, modifier = Modifier.heightIn(min = 48.dp)) { Text("Edit apps", color = BrandViolet) }
-                }
+                SectionHeader("Your apps", "Daily use compared with each limit", "Edit", onPickApps)
                 if (rows.isEmpty()) EmptyApps(onPickApps)
             }
-
-            items(rows, key = { it.packageName }) { app ->
-                HomeAppRow(app, onClick = onEditLimits)
-            }
-
+            items(rows, key = { it.packageName }) { app -> HomeAppRow(app, onClick = onEditLimits) }
             item {
-                Spacer(Modifier.height(22.dp))
-                Hairline()
-                Spacer(Modifier.height(20.dp))
-                Text("German practice", style = MaterialTheme.typography.headlineSmall, color = OnSurfaceLight)
-                Text("Choose the level for your lock-screen questions.", style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
+                SectionHeader("German practice", "A little progress every day", "Stats", onOpenStats)
+                PracticeCard(quizStats.questionsPracticed, questionCount, quizStats.answersCorrect, quizStats.answersTotal)
+                Text("Question level", style = MaterialTheme.typography.titleSmall, color = OnSurfaceDim, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
                 QuizLevelRow(selected = quizLevel, onSelect = { store.quizLevel = it; refreshTick++ })
-                Spacer(Modifier.height(16.dp))
-                Hairline()
-                Spacer(Modifier.height(16.dp))
-                SleepModeSection(store, refreshTick) { refreshTick++ }
-                Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Weekly patterns", style = MaterialTheme.typography.titleMedium, color = OnSurfaceLight)
-                        Text("App use and German progress", style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
-                    }
-                    TextButton(onClick = onOpenStats, modifier = Modifier.heightIn(min = 48.dp)) { Text("Open stats", color = BrandViolet) }
+                SectionHeader("Your routine", "Make room for focused time")
+                Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(SurfaceDark).padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    SleepModeSection(store, refreshTick) { refreshTick++ }
                 }
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(16.dp))
             }
+        }
+    }
+}
+
+@Composable
+private fun SectionHeader(title: String, subtitle: String, action: String? = null, onAction: (() -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleLarge, color = OnSurfaceLight, fontWeight = FontWeight.SemiBold)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
+        }
+        if (action != null && onAction != null) TextButton(onClick = onAction) { Text(action, color = BrandViolet) }
+    }
+}
+
+@Composable
+private fun StreakCard(streak: Int, hasApps: Boolean, hasUsageAccess: Boolean) {
+    Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(BrandViolet.copy(alpha = .18f), SurfaceDark))).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(58.dp).clip(CircleShape).background(BrandViolet.copy(alpha = .14f)), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = if (streak > 0) BrandViolet else OnSurfaceDim, modifier = Modifier.size(34.dp))
+        }
+        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+            Text("CURRENT STREAK", style = MaterialTheme.typography.labelSmall, color = OnSurfaceDim, fontWeight = FontWeight.SemiBold, letterSpacing = .8.sp)
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(if (hasApps) "$streak" else "—", style = MaterialTheme.typography.displaySmall, color = OnSurfaceLight, fontWeight = FontWeight.Bold)
+                Text(if (streak == 1) " day" else " days", style = MaterialTheme.typography.titleMedium, color = OnSurfaceDim, modifier = Modifier.padding(bottom = 7.dp))
+            }
+            Text(when { !hasApps -> "Choose apps to start your streak"; !hasUsageAccess -> "Allow usage access to see your streak"; streak == 0 -> "A fresh start begins today"; else -> "You’re staying within your limits" }, style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
+        }
+    }
+}
+
+@Composable
+private fun UsageCard(used: Int, limit: Int, fraction: Float, over: Boolean, atLimit: Boolean, appCount: Int, loading: Boolean, ready: Boolean, onSetup: () -> Unit) {
+    Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge).background(SurfaceDark).padding(18.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(38.dp).clip(MaterialTheme.shapes.medium).background(BrandViolet.copy(alpha = .12f)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Timer, contentDescription = null, tint = BrandViolet, modifier = Modifier.size(21.dp))
+            }
+            Text("Screen time", style = MaterialTheme.typography.titleMedium, color = OnSurfaceLight, modifier = Modifier.weight(1f).padding(start = 10.dp))
+            Text(if (ready) "● Active" else "Setup", style = MaterialTheme.typography.labelMedium, color = if (ready) TimerGreen else TimerAmber)
+        }
+        Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.Bottom) {
+            Text("$used", style = MaterialTheme.typography.displaySmall, color = when { over -> TimerRed; atLimit -> TimerAmber; else -> OnSurfaceLight }, fontWeight = FontWeight.Bold)
+            Text(" min used", style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim, modifier = Modifier.padding(bottom = 9.dp))
+            Spacer(Modifier.weight(1f))
+            Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(bottom = 7.dp)) {
+                Text(if (limit > 0) "${(limit - used).coerceAtLeast(0)} min" else "—", style = MaterialTheme.typography.titleMedium, color = if (over) TimerRed else OnSurfaceLight, fontWeight = FontWeight.SemiBold)
+                Text(if (over) "OVER LIMIT" else "REMAINING", style = MaterialTheme.typography.labelSmall, color = OnSurfaceDim)
+            }
+        }
+        UsageMeasure(fraction, over, atLimit)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(if (loading) "Updating activity…" else "$appCount ${if (appCount == 1) "app" else "apps"} tracked", style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim, modifier = Modifier.weight(1f))
+            if (!ready) TextButton(onClick = onSetup) { Text("Set up", color = BrandViolet) }
+        }
+    }
+}
+
+@Composable
+private fun PracticeCard(practiced: Int, total: Int, correct: Int, answers: Int) {
+    Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(SurfaceDark).padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(38.dp).clip(MaterialTheme.shapes.medium).background(TimerGreen.copy(alpha = .14f)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.School, contentDescription = null, tint = TimerGreen, modifier = Modifier.size(21.dp))
+            }
+            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                Text("Words practiced", style = MaterialTheme.typography.titleSmall, color = OnSurfaceLight)
+                Text("$practiced of $total questions answered correctly", style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
+            }
+            Text("${if (answers == 0) 0 else correct * 100 / answers}%", style = MaterialTheme.typography.titleMedium, color = BrandViolet, fontWeight = FontWeight.SemiBold)
+        }
+        Spacer(Modifier.height(12.dp))
+        Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(SurfaceElevated)) {
+            if (total > 0 && practiced > 0) Box(Modifier.fillMaxWidth((practiced.toFloat() / total).coerceIn(0f, 1f)).height(5.dp).background(TimerGreen, CircleShape))
         }
     }
 }

@@ -145,7 +145,6 @@ class MainActivity : ComponentActivity() {
                 val destinations = if (glassEnabled) {
                     listOf(
                         Screen.Home to Icons.Rounded.Home,
-                        Screen.PickApps to Icons.Rounded.Apps,
                         Screen.Limits to Icons.Rounded.Tune,
                         Screen.Stats to Icons.Rounded.BarChart,
                         Screen.Settings to Icons.Rounded.Settings,
@@ -153,7 +152,6 @@ class MainActivity : ComponentActivity() {
                 } else {
                     listOf(
                         Screen.Home to Icons.Filled.Home,
-                        Screen.PickApps to Icons.Filled.Apps,
                         Screen.Limits to Icons.Filled.Tune,
                         Screen.Stats to Icons.Filled.BarChart,
                         Screen.Settings to Icons.Filled.Settings,
@@ -299,7 +297,6 @@ class MainActivity : ComponentActivity() {
                             backdrop = backdrop,
                             items = listOf(
                                 Screen.Home to Icons.Rounded.Home,
-                                Screen.PickApps to Icons.Rounded.Apps,
                                 Screen.Limits to Icons.Rounded.Tune,
                                 Screen.Stats to Icons.Rounded.BarChart,
                                 Screen.Settings to Icons.Rounded.Settings,
