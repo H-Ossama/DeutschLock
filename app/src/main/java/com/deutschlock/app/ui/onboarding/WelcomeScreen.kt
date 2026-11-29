@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
@@ -37,11 +37,10 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,15 +48,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.deutschlock.app.data.BlockedAppsStore
 import com.deutschlock.app.ui.locale.Text
 import com.deutschlock.app.ui.theme.LiquidGlassBackdrop
@@ -65,11 +60,7 @@ import com.deutschlock.app.ui.theme.LiquidGlassSurface
 import com.deutschlock.app.ui.theme.LocalLiquidGlass
 import com.deutschlock.app.ui.theme.LocalLiquidGlassAmoled
 
-private data class WelcomePage(
-    val title: String,
-    val body: String,
-    val icon: ImageVector,
-)
+private data class WelcomePage(val title: String, val body: String, val icon: ImageVector)
 
 @Composable
 fun WelcomeScreen(
@@ -87,44 +78,54 @@ fun WelcomeScreen(
 ) {
     val glass = LocalLiquidGlass.current
     val darkCanvas = if (glass) LocalLiquidGlassAmoled.current else darkTheme
-    val canvas = MaterialTheme.colorScheme.background
-    val ink = MaterialTheme.colorScheme.onBackground
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val background = MaterialTheme.colorScheme.background
+    val foreground = MaterialTheme.colorScheme.onBackground
+    val secondary = MaterialTheme.colorScheme.onSurfaceVariant
     val accent = MaterialTheme.colorScheme.primary
-    val shape = RoundedCornerShape(24.dp)
+    val page = when (step) {
+        0 -> WelcomePage(
+            "Welcome to DeutschLock",
+            "Build a calmer screen-time routine, one small choice at a time.",
+            Icons.Rounded.AutoAwesome,
+        )
+        1 -> WelcomePage(
+            "Pick a look that feels comfortable.",
+            "Choose how DeutschLock looks. You can change this any time in Settings.",
+            Icons.Rounded.Palette,
+        )
+        else -> WelcomePage(
+            "Choose the direction for your short language quizzes.",
+            "Practice English words or German words. You can switch direction later.",
+            Icons.Rounded.Translate,
+        )
+    }
 
-    Scaffold(containerColor = canvas) { insets ->
-        Box(Modifier.fillMaxSize().background(canvas)) {
+    Scaffold(containerColor = background) { insets ->
+        Box(Modifier.fillMaxSize().background(background)) {
             if (glass) LiquidGlassBackdrop(Modifier.fillMaxSize(), dark = darkCanvas)
-            WelcomeAmbient(accent = accent, dark = darkCanvas)
-
             Column(
-                Modifier.fillMaxSize()
-                    .padding(insets)
-                    .padding(horizontal = 24.dp, vertical = 12.dp),
+                Modifier.fillMaxSize().padding(insets).padding(horizontal = 24.dp, vertical = 12.dp),
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     StepProgress(step = step, accent = accent)
                     Spacer(Modifier.weight(1f))
-                    TextButton(onClick = onSkip) {
-                        Text("Skip", color = muted, fontWeight = FontWeight.Medium)
-                    }
+                    TextButton(onClick = onSkip) { Text("Skip", color = secondary, fontWeight = FontWeight.Medium) }
                 }
 
                 AnimatedContent(
                     targetState = step,
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     transitionSpec = {
-                        (fadeIn() + slideInHorizontally { it / 12 }) togetherWith
-                            (fadeOut() + slideOutHorizontally { -it / 16 })
+                        (fadeIn() + slideInHorizontally { it / 16 }) togetherWith
+                            (fadeOut() + slideOutHorizontally { -it / 20 })
                     },
                     label = "Welcome step",
                 ) { targetStep ->
-                    val targetPage = when (targetStep) {
-                        0 -> WelcomePage(
-                            "Welcome to DeutschLock",
-                            "Build a calmer screen-time routine, one small choice at a time.",
-                            Icons.Rounded.AutoAwesome,
+                    val contentPage = when (targetStep) {
+                        0 -> page.copy(
+                            title = "Welcome to DeutschLock",
+                            body = "Build a calmer screen-time routine, one small choice at a time.",
+                            icon = Icons.Rounded.AutoAwesome,
                         )
                         1 -> WelcomePage(
                             "Pick a look that feels comfortable.",
@@ -138,123 +139,93 @@ fun WelcomeScreen(
                         )
                     }
                     Column(
-                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 14.dp, bottom = 18.dp),
-                        horizontalAlignment = Alignment.Start,
+                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 18.dp, bottom = 18.dp),
                     ) {
-                        WelcomeIllustration(icon = targetPage.icon, accent = accent, dark = darkCanvas, glass = glass)
-                        Spacer(Modifier.height(27.dp))
+                        Box(
+                            Modifier.size(68.dp).clip(RoundedCornerShape(22.dp))
+                                .background(accent.copy(alpha = if (darkCanvas) 0.18f else 0.10f))
+                                .then(if (glass) Modifier.border(1.dp, Color.White.copy(alpha = 0.38f), RoundedCornerShape(22.dp)) else Modifier),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(contentPage.icon, contentDescription = null, tint = accent, modifier = Modifier.size(32.dp))
+                        }
+                        Spacer(Modifier.height(24.dp))
                         Text(
-                            targetPage.title,
-                            color = ink,
+                            contentPage.title,
+                            color = foreground,
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
-                            letterSpacing = (-0.35).sp,
                         )
-                        Spacer(Modifier.height(9.dp))
-                        Text(targetPage.body, color = muted, style = MaterialTheme.typography.bodyLarge)
-                        Spacer(Modifier.height(25.dp))
+                        Spacer(Modifier.height(8.dp))
+                        Text(contentPage.body, color = secondary, style = MaterialTheme.typography.bodyLarge)
+                        Spacer(Modifier.height(30.dp))
 
                         when (targetStep) {
                             0 -> {
-                                Text("Choose the app language.", color = ink, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                ChoiceLabel("Choose the app language.")
                                 Spacer(Modifier.height(10.dp))
-                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    LanguageOption(
-                                        label = "English",
-                                        languageCode = "EN",
-                                        selected = language == BlockedAppsStore.LANGUAGE_ENGLISH,
-                                        accent = accent,
-                                        glass = glass,
-                                        dark = darkCanvas,
-                                        modifier = Modifier.weight(1f),
-                                    ) { onLanguage(BlockedAppsStore.LANGUAGE_ENGLISH) }
-                                    LanguageOption(
-                                        label = "العربية",
-                                        languageCode = "ع",
-                                        selected = language == BlockedAppsStore.LANGUAGE_ARABIC,
-                                        accent = accent,
-                                        glass = glass,
-                                        dark = darkCanvas,
-                                        modifier = Modifier.weight(1f),
-                                    ) { onLanguage(BlockedAppsStore.LANGUAGE_ARABIC) }
-                                }
+                                LanguageChoices(
+                                    language = language,
+                                    accent = accent,
+                                    glass = glass,
+                                    dark = darkCanvas,
+                                    onSelect = onLanguage,
+                                )
                             }
                             1 -> {
-                                Text("Theme", color = ink, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                ChoiceLabel("Theme")
                                 Spacer(Modifier.height(10.dp))
-                                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                                    ThemeOption(
-                                        label = "Light", icon = Icons.Rounded.LightMode,
-                                        selected = !liquidGlass && !darkTheme, accent = accent,
-                                        glass = glass, dark = darkCanvas, modifier = Modifier.weight(1f),
-                                    ) { onTheme(false, false) }
-                                    ThemeOption(
-                                        label = "Dark", icon = Icons.Rounded.DarkMode,
-                                        selected = !liquidGlass && darkTheme, accent = accent,
-                                        glass = glass, dark = darkCanvas, modifier = Modifier.weight(1f),
-                                    ) { onTheme(true, false) }
-                                    ThemeOption(
-                                        label = "Glass", icon = Icons.Rounded.AutoAwesome,
-                                        selected = liquidGlass, accent = accent,
-                                        glass = glass, dark = darkCanvas, modifier = Modifier.weight(1f),
-                                    ) { onTheme(darkTheme, true) }
-                                }
+                                ThemeChoices(
+                                    darkTheme = darkTheme,
+                                    liquidGlass = liquidGlass,
+                                    accent = accent,
+                                    glass = glass,
+                                    dark = darkCanvas,
+                                    onTheme = onTheme,
+                                )
                             }
                             else -> {
-                                Text("Quiz direction", color = ink, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                ChoiceLabel("Quiz direction")
                                 Spacer(Modifier.height(10.dp))
-                                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                                    DirectionOption(
-                                        label = "English to German",
-                                        detail = "Practice German words from English prompts.",
-                                        value = BlockedAppsStore.DIRECTION_ENG_TO_DEU,
-                                        selected = direction,
-                                        accent = accent,
-                                        glass = glass,
-                                        dark = darkCanvas,
-                                        icon = Icons.Rounded.Translate,
-                                        onSelect = onDirection,
-                                    )
-                                    DirectionOption(
-                                        label = "German to English",
-                                        detail = "Practice English words from German prompts.",
-                                        value = BlockedAppsStore.DIRECTION_DEU_TO_ENG,
-                                        selected = direction,
-                                        accent = accent,
-                                        glass = glass,
-                                        dark = darkCanvas,
-                                        icon = Icons.Rounded.Language,
-                                        onSelect = onDirection,
-                                    )
-                                }
+                                DirectionChoices(
+                                    direction = direction,
+                                    accent = accent,
+                                    glass = glass,
+                                    dark = darkCanvas,
+                                    onSelect = onDirection,
+                                )
                             }
                         }
                     }
                 }
 
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     if (step > 0) {
-                        OutlinedButton(
-                            onClick = onBack,
-                            modifier = Modifier.heightIn(min = 54.dp),
-                            shape = RoundedCornerShape(18.dp),
-                        ) {
-                            Text("Back", fontWeight = FontWeight.SemiBold)
+                        TextButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, modifier = Modifier.size(17.dp))
+                            Spacer(Modifier.width(5.dp))
+                            Text("Back", fontWeight = FontWeight.Medium)
                         }
-                    }
-                    Button(
-                        onClick = onContinue,
-                        modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = accent),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = if (glass) 2.dp else 0.dp, pressedElevation = 0.dp),
-                    ) {
-                        Text(if (step == 2) "Finish setup" else "Next", fontWeight = FontWeight.SemiBold)
+                    } else {
                         Spacer(Modifier.width(8.dp))
+                    }
+                    Spacer(Modifier.weight(1f))
+                    FilledIconButton(
+                        onClick = onContinue,
+                        modifier = Modifier.size(54.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = accent,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
+                    ) {
                         Icon(
                             if (step == 2) Icons.Rounded.Check else Icons.AutoMirrored.Rounded.ArrowForward,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                            contentDescription = if (step == 2) "Finish setup" else "Next",
+                            modifier = Modifier.size(22.dp),
                         )
                     }
                 }
@@ -267,14 +238,13 @@ fun WelcomeScreen(
 private fun StepProgress(step: Int, accent: Color) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         repeat(3) { index ->
-            val selected = index == step
             val width by animateDpAsState(
-                targetValue = if (selected) 26.dp else 7.dp,
+                targetValue = if (index == step) 24.dp else 7.dp,
                 animationSpec = spring(stiffness = 500f),
                 label = "Welcome progress $index",
             )
             Box(
-                Modifier.width(width).height(7.dp).clip(CircleShape)
+                Modifier.width(width).height(6.dp).clip(CircleShape)
                     .background(if (index <= step) accent else MaterialTheme.colorScheme.outlineVariant),
             )
         }
@@ -282,258 +252,128 @@ private fun StepProgress(step: Int, accent: Color) {
 }
 
 @Composable
-private fun WelcomeIllustration(icon: ImageVector, accent: Color, dark: Boolean, glass: Boolean) {
-    val frame = RoundedCornerShape(30.dp)
-    Box(Modifier.fillMaxWidth().height(158.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            val center = androidx.compose.ui.geometry.Offset(size.width * 0.5f, size.height * 0.55f)
-            drawCircle(
-                Brush.radialGradient(
-                    listOf(accent.copy(alpha = if (dark) 0.16f else 0.12f), accent.copy(alpha = 0.035f), Color.Transparent),
-                    center = center,
-                    radius = size.minDimension * 0.55f,
-                ),
-                radius = size.minDimension * 0.55f,
-                center = center,
+private fun ChoiceLabel(label: String) {
+    Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+}
+
+@Composable
+private fun LanguageChoices(language: String, accent: Color, glass: Boolean, dark: Boolean, onSelect: (String) -> Unit) {
+    ChoiceGroup(glass, dark, RoundedCornerShape(20.dp)) {
+        Row(Modifier.fillMaxWidth().padding(5.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            LanguageChoice("English", "EN", language == BlockedAppsStore.LANGUAGE_ENGLISH, accent, Modifier.weight(1f)) {
+                onSelect(BlockedAppsStore.LANGUAGE_ENGLISH)
+            }
+            LanguageChoice("العربية", "ع", language == BlockedAppsStore.LANGUAGE_ARABIC, accent, Modifier.weight(1f)) {
+                onSelect(BlockedAppsStore.LANGUAGE_ARABIC)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LanguageChoice(label: String, code: String, selected: Boolean, accent: Color, modifier: Modifier, onSelect: () -> Unit) {
+    Box(
+        modifier.heightIn(min = 58.dp).clip(RoundedCornerShape(15.dp))
+            .background(if (selected) accent.copy(alpha = 0.12f) else Color.Transparent)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            Text(code, color = if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.width(8.dp))
+            Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium)
+            if (selected) {
+                Spacer(Modifier.width(6.dp))
+                Icon(Icons.Rounded.Check, contentDescription = null, tint = accent, modifier = Modifier.size(16.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemeChoices(
+    darkTheme: Boolean,
+    liquidGlass: Boolean,
+    accent: Color,
+    glass: Boolean,
+    dark: Boolean,
+    onTheme: (Boolean, Boolean) -> Unit,
+) {
+    ChoiceGroup(glass, dark, RoundedCornerShape(20.dp)) {
+        Row(Modifier.fillMaxWidth().padding(5.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            ThemeChoice("Light", Icons.Rounded.LightMode, !liquidGlass && !darkTheme, accent, Modifier.weight(1f)) { onTheme(false, false) }
+            ThemeChoice("Dark", Icons.Rounded.DarkMode, !liquidGlass && darkTheme, accent, Modifier.weight(1f)) { onTheme(true, false) }
+            ThemeChoice("Glass", Icons.Rounded.AutoAwesome, liquidGlass, accent, Modifier.weight(1f)) { onTheme(darkTheme, true) }
+        }
+    }
+}
+
+@Composable
+private fun ThemeChoice(label: String, icon: ImageVector, selected: Boolean, accent: Color, modifier: Modifier, onSelect: () -> Unit) {
+    Box(
+        modifier.heightIn(min = 76.dp).clip(RoundedCornerShape(15.dp))
+            .background(if (selected) MaterialTheme.colorScheme.surface else Color.Transparent)
+            .then(if (selected) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(15.dp)) else Modifier)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(icon, contentDescription = null, tint = if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+            Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium)
+        }
+    }
+}
+
+@Composable
+private fun DirectionChoices(direction: String, accent: Color, glass: Boolean, dark: Boolean, onSelect: (String) -> Unit) {
+    ChoiceGroup(glass, dark, RoundedCornerShape(20.dp)) {
+        Column {
+            DirectionChoice(
+                label = "English to German",
+                detail = "Practice German words from English prompts.",
+                icon = Icons.Rounded.Translate,
+                selected = direction == BlockedAppsStore.DIRECTION_ENG_TO_DEU,
+                accent = accent,
+                onClick = { onSelect(BlockedAppsStore.DIRECTION_ENG_TO_DEU) },
+            )
+            Box(Modifier.fillMaxWidth().padding(start = 58.dp).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
+            DirectionChoice(
+                label = "German to English",
+                detail = "Practice English words from German prompts.",
+                icon = Icons.Rounded.Language,
+                selected = direction == BlockedAppsStore.DIRECTION_DEU_TO_ENG,
+                accent = accent,
+                onClick = { onSelect(BlockedAppsStore.DIRECTION_DEU_TO_ENG) },
             )
         }
-        Box(
-            Modifier.size(112.dp).then(
-                if (glass) Modifier.shadow(18.dp, frame, ambientColor = accent.copy(alpha = 0.12f), spotColor = accent.copy(alpha = 0.12f))
-                else Modifier,
-            ),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (glass) {
-                LiquidGlassSurface(Modifier.fillMaxSize(), frame, dark) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(46.dp))
-                    }
-                }
-            } else {
-                Box(
-                    Modifier.fillMaxSize().clip(frame).background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(46.dp))
-                }
-            }
-        }
-        FloatingSymbol(
-            modifier = Modifier.align(Alignment.BottomCenter).padding(start = 122.dp, bottom = 7.dp),
-            icon = Icons.Rounded.Language,
-            accent = accent,
-            glass = glass,
-            dark = dark,
-        )
-        FloatingSymbol(
-            modifier = Modifier.align(Alignment.TopCenter).padding(end = 132.dp, top = 8.dp),
-            icon = Icons.Rounded.Palette,
-            accent = accent,
-            glass = glass,
-            dark = dark,
-        )
     }
 }
 
 @Composable
-private fun FloatingSymbol(modifier: Modifier, icon: ImageVector, accent: Color, glass: Boolean, dark: Boolean) {
-    val shape = CircleShape
-    Box(modifier.size(42.dp), contentAlignment = Alignment.Center) {
-        if (glass) {
-            LiquidGlassSurface(Modifier.fillMaxSize(), shape, dark) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
-                }
-            }
-        } else {
-            Box(
-                Modifier.fillMaxSize().clip(shape).background(MaterialTheme.colorScheme.surface),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
-            }
-        }
-    }
-}
-
-@Composable
-private fun LanguageOption(
-    label: String,
-    languageCode: String,
-    selected: Boolean,
-    accent: Color,
-    glass: Boolean,
-    dark: Boolean,
-    modifier: Modifier = Modifier,
-    onSelect: () -> Unit,
-) {
-    val shape = RoundedCornerShape(18.dp)
-    val outline = if (selected) accent.copy(alpha = 0.78f) else MaterialTheme.colorScheme.outlineVariant
-    Box(modifier.heightIn(min = 62.dp).selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)) {
-        if (glass) {
-            LiquidGlassSurface(Modifier.fillMaxSize(), shape, dark) {
-                LanguageOptionContent(label, languageCode, selected, accent, modifier = Modifier.fillMaxSize().padding(horizontal = 13.dp))
-            }
-        } else {
-            Box(
-                Modifier.fillMaxSize().clip(shape).background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, outline, shape),
-            ) {
-                LanguageOptionContent(label, languageCode, selected, accent, modifier = Modifier.fillMaxSize().padding(horizontal = 13.dp))
-            }
-        }
-        if (selected) SelectionMark(accent, Modifier.align(Alignment.TopEnd).padding(7.dp))
-    }
-}
-
-@Composable
-private fun LanguageOptionContent(
-    label: String,
-    languageCode: String,
-    selected: Boolean,
-    accent: Color,
-    modifier: Modifier,
-) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier.size(34.dp).clip(CircleShape).background(accent.copy(alpha = 0.11f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(languageCode, color = accent, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-        }
-        Spacer(Modifier.width(10.dp))
-        Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium)
-    }
-}
-
-@Composable
-private fun ThemeOption(
-    label: String,
-    icon: ImageVector,
-    selected: Boolean,
-    accent: Color,
-    glass: Boolean,
-    dark: Boolean,
-    modifier: Modifier = Modifier,
-    onSelect: () -> Unit,
-) {
-    val shape = RoundedCornerShape(18.dp)
-    val outline = if (selected) accent.copy(alpha = 0.78f) else MaterialTheme.colorScheme.outlineVariant
-    val tile = Modifier.size(52.dp).clip(RoundedCornerShape(15.dp)).background(
-        if (selected) accent.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (glass) 0.72f else 1f),
-    )
-    Box(modifier.heightIn(min = 104.dp).selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)) {
-        if (glass) {
-            LiquidGlassSurface(Modifier.fillMaxSize(), shape, dark) {
-                ThemeOptionContent(label, icon, selected, accent, tile, Modifier.fillMaxSize().padding(9.dp))
-            }
-        } else {
-            Box(Modifier.fillMaxSize().clip(shape).background(MaterialTheme.colorScheme.surface).border(1.dp, outline, shape)) {
-                ThemeOptionContent(label, icon, selected, accent, tile, Modifier.fillMaxSize().padding(9.dp))
-            }
-        }
-        if (selected) SelectionMark(accent, Modifier.align(Alignment.TopEnd).padding(6.dp))
-    }
-}
-
-@Composable
-private fun ThemeOptionContent(
-    label: String,
-    icon: ImageVector,
-    selected: Boolean,
-    accent: Color,
-    tile: Modifier,
-    modifier: Modifier,
-) {
-    Column(
-        modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+private fun DirectionChoice(label: String, detail: String, icon: ImageVector, selected: Boolean, accent: Color, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 76.dp).selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 15.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(tile, contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(23.dp))
-        }
-        Spacer(Modifier.height(7.dp))
-        Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium)
-    }
-}
-
-@Composable
-private fun DirectionOption(
-    label: String,
-    detail: String,
-    value: String,
-    selected: String,
-    accent: Color,
-    glass: Boolean,
-    dark: Boolean,
-    icon: ImageVector,
-    onSelect: (String) -> Unit,
-) {
-    val active = selected == value
-    val shape = RoundedCornerShape(18.dp)
-    val outline = if (active) accent.copy(alpha = 0.78f) else MaterialTheme.colorScheme.outlineVariant
-    Box(Modifier.fillMaxWidth().heightIn(min = 80.dp).selectable(selected = active, role = Role.RadioButton, onClick = { onSelect(value) })) {
-        if (glass) {
-            LiquidGlassSurface(Modifier.fillMaxSize(), shape, dark) {
-                DirectionOptionContent(label, detail, active, accent, icon, Modifier.fillMaxSize().padding(horizontal = 14.dp))
-            }
-        } else {
-            Box(Modifier.fillMaxSize().clip(shape).background(MaterialTheme.colorScheme.surface).border(1.dp, outline, shape)) {
-                DirectionOptionContent(label, detail, active, accent, icon, Modifier.fillMaxSize().padding(horizontal = 14.dp))
-            }
-        }
-        if (active) SelectionMark(accent, Modifier.align(Alignment.TopEnd).padding(6.dp))
-    }
-}
-
-@Composable
-private fun DirectionOptionContent(
-    label: String,
-    detail: String,
-    active: Boolean,
-    accent: Color,
-    icon: ImageVector,
-    modifier: Modifier,
-) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(accent.copy(alpha = 0.11f)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
-        }
-        Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 12.dp)) {
-            Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium)
+        Icon(icon, contentDescription = null, tint = if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(21.dp))
+        Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {
+            Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium)
             Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 3.dp))
         }
-        Icon(
-            if (active) Icons.Rounded.Check else Icons.AutoMirrored.Rounded.ArrowForward,
-            contentDescription = if (active) "Selected" else null,
-            tint = if (active) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(19.dp),
-        )
+        if (selected) Icon(Icons.Rounded.Check, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
     }
 }
 
 @Composable
-private fun SelectionMark(accent: Color, modifier: Modifier = Modifier) {
-    Box(modifier.size(19.dp).clip(CircleShape).background(accent), contentAlignment = Alignment.Center) {
-        Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(13.dp))
-    }
-}
-
-@Composable
-private fun WelcomeAmbient(accent: Color, dark: Boolean) {
-    Canvas(Modifier.fillMaxSize()) {
-        val position = androidx.compose.ui.geometry.Offset(size.width * 0.52f, size.height * 0.30f)
-        val alpha = if (dark) 0.10f else 0.075f
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(accent.copy(alpha = alpha), accent.copy(alpha = alpha * 0.28f), Color.Transparent),
-                center = position,
-                radius = size.width * 0.72f,
-            ),
-            radius = size.width * 0.72f,
-            center = position,
-        )
+private fun ChoiceGroup(glass: Boolean, dark: Boolean, shape: RoundedCornerShape, content: @Composable () -> Unit) {
+    if (glass) {
+        LiquidGlassSurface(Modifier.fillMaxWidth(), shape, dark, content)
+    } else {
+        Box(
+            Modifier.fillMaxWidth().clip(shape)
+                .background(MaterialTheme.colorScheme.surface)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape),
+        ) { content() }
     }
 }
