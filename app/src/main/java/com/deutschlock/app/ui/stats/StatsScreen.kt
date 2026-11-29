@@ -42,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,6 +78,8 @@ import com.deutschlock.app.util.rememberAppIcon
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private const val HISTORY_DAYS = 7
 private const val RECENT_ANSWER_COUNT = 12
@@ -98,17 +101,21 @@ fun StatsScreen(store: BlockedAppsStore, bottomOverlayPadding: Dp = 0.dp) {
             Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -offset) }.time.let(format::format)
         }
     }
-    val apps = remember {
-        val pm = context.packageManager
-        store.blockedPackages.map { pkg ->
-            val label = try {
-                pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
-            } catch (_: PackageManager.NameNotFoundException) {
-                pkg
-            }
-            AppWeek(pkg, label, UsageTracker.dailyMinutes(context, pkg, HISTORY_DAYS), store.dailyLimitMinutes(pkg))
-        }.sortedBy { it.label.lowercase() }
+    val appsState by produceState<List<AppWeek>?>(null, store.blockedPackages) {
+        val packages = store.blockedPackages
+        value = withContext(Dispatchers.IO) {
+            val pm = context.packageManager
+            packages.map { pkg ->
+                val label = try {
+                    pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
+                } catch (_: PackageManager.NameNotFoundException) {
+                    pkg
+                }
+                AppWeek(pkg, label, UsageTracker.dailyMinutes(context, pkg, HISTORY_DAYS), store.dailyLimitMinutes(pkg))
+            }.sortedBy { it.label.lowercase() }
+        }
     }
+    val apps = appsState.orEmpty()
     val quizStats = remember { QuizStatsStore(context) }
     val answers = remember { quizStats.answerHistory() }
     val questionById = remember { QuestionBank(context).all().associateBy { it.id } }

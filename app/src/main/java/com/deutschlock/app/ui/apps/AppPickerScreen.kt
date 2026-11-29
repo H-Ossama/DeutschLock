@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +59,8 @@ import com.deutschlock.app.ui.theme.TimerAmber
 import com.deutschlock.app.ui.theme.Hairline
 import com.deutschlock.app.ui.theme.RulingLabel
 import com.deutschlock.app.util.rememberAppIcon
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private data class InstalledApp(
     val packageName: String,
@@ -75,26 +78,29 @@ private enum class AppFilter(val label: String) {
 @Composable
 fun AppPickerScreen(store: BlockedAppsStore, onDone: () -> Unit, bottomOverlayPadding: Dp = 0.dp) {
     val context = LocalContext.current
-    val apps = remember {
-        val pm = context.packageManager
-        val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        pm.queryIntentActivities(launcherIntent, 0)
-            .map {
-                val packageName = it.activityInfo.packageName
-                val flags = try {
-                    pm.getApplicationInfo(packageName, 0).flags
-                } catch (e: Exception) {
-                    0
+    val appsState by produceState<List<InstalledApp>?>(null, context) {
+        value = withContext(Dispatchers.IO) {
+            val pm = context.packageManager
+            val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            pm.queryIntentActivities(launcherIntent, 0)
+                .map {
+                    val packageName = it.activityInfo.packageName
+                    val flags = try {
+                        pm.getApplicationInfo(packageName, 0).flags
+                    } catch (_: Exception) {
+                        0
+                    }
+                    InstalledApp(
+                        packageName = packageName,
+                        label = it.loadLabel(pm).toString(),
+                        isSystem = flags and ApplicationInfo.FLAG_SYSTEM != 0,
+                    )
                 }
-                InstalledApp(
-                    packageName = packageName,
-                    label = it.loadLabel(pm).toString(),
-                    isSystem = flags and ApplicationInfo.FLAG_SYSTEM != 0,
-                )
-            }
-            .distinctBy { it.packageName }
-            .sortedBy { it.label.lowercase() }
+                .distinctBy { it.packageName }
+                .sortedBy { it.label.lowercase() }
+        }
     }
+    val apps = appsState.orEmpty()
     var blocked by remember { mutableStateOf(store.blockedPackages) }
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(AppFilter.ALL) }
@@ -155,7 +161,16 @@ fun AppPickerScreen(store: BlockedAppsStore, onDone: () -> Unit, bottomOverlayPa
                     Text("${blockedSystemApps.joinToString { it.label }} came with your phone. Core apps can affect important phone features. Remove any selection from the Selected filter.", style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
                 }
             }
-            if (visible.isEmpty()) Text(if (query.isBlank()) "No apps in this filter." else "No apps match \"$query\".", style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim, modifier = Modifier.padding(vertical = 16.dp))
+            if (visible.isEmpty()) Text(
+                when {
+                    appsState == null -> "Loading apps…"
+                    query.isBlank() -> "No apps in this filter."
+                    else -> "No apps match \"$query\"."
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = OnSurfaceDim,
+                modifier = Modifier.padding(vertical = 16.dp),
+            )
 
             LazyColumn(
                 Modifier.weight(1f),

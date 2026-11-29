@@ -91,6 +91,7 @@ These formulas describe the tuned reference. If another framework uses different
 - Update the hover/preview destination under the holder while dragging, but switch the page only after finger release to the destination where the holder ended.
 - A normal tap still selects its tab. On release/cancel, animate the holder to 1×; when idle it must remain inside the capsule.
 - Do not switch pages on every tab crossed during a drag. Do not animate a second background flash behind the selected icon.
+- Keep drag tracking out of composition/layout work: update the lens translation in a graphics/render layer and do not spring it toward the finger while the pointer is down. Move package-manager and usage-history queries off the UI thread so opening a destination can draw immediately.
 
 ## Critical implementation lesson: visible overflow
 

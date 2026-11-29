@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -78,8 +77,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.IntOffset
-import kotlin.math.roundToInt
 import androidx.core.view.WindowCompat
 import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
@@ -392,19 +389,12 @@ private fun GlassBottomNavigationBar(
                 else -> selectedIndex
             }
             val isHeld = dragging || pressedIndex >= 0
-            val minimumPosition = 0f
-            val maximumPosition = slotWidthPx * (items.size - 1)
-            val dragPosition = when {
-                rawDragPositionPx < minimumPosition -> minimumPosition + (rawDragPositionPx - minimumPosition) * 0.22f
-                rawDragPositionPx > maximumPosition -> maximumPosition + (rawDragPositionPx - maximumPosition) * 0.22f
-                else -> rawDragPositionPx
-            }
-            val targetPosition = if (dragging) dragPosition else slotWidthPx * heldIndex
+            val restingIndex = if (dragging) selectedIndex else heldIndex
             val indicatorPosition by animateFloatAsState(
-                targetValue = targetPosition,
+                targetValue = slotWidthPx * restingIndex,
                 animationSpec = spring(
-                    dampingRatio = if (dragging) 0.84f else 0.76f,
-                    stiffness = if (dragging) 460f else 420f,
+                    dampingRatio = 0.82f,
+                    stiffness = 480f,
                 ),
                 label = "Liquid Glass lens position",
             )
@@ -416,12 +406,24 @@ private fun GlassBottomNavigationBar(
 
             Box(
                 Modifier
-                    .offset {
-                        IntOffset(indicatorPosition.roundToInt(), centeredTopPx)
-                    }
-                    // Apply the scale outside drawBackdrop's internally clipped layer,
-                    // otherwise the backdrop layer clips the zoom back to its old bounds.
+                    // Read drag state in the layer block. Pointer moves update only this
+                    // layer's translation instead of recomposing and remeasuring the bar.
                     .graphicsLayer {
+                        val minimum = 0f
+                        val maximum = slotWidthPx * (items.size - 1)
+                        val fingerPosition = rawDragPositionPx
+                        translationX = if (dragging) {
+                            when {
+                                fingerPosition < minimum -> minimum + (fingerPosition - minimum) * 0.22f
+                                fingerPosition > maximum -> maximum + (fingerPosition - maximum) * 0.22f
+                                else -> fingerPosition
+                            }
+                        } else {
+                            indicatorPosition
+                        }
+                        translationY = centeredTopPx.toFloat()
+                        // Keep the transform outside drawBackdrop's clipped layer so the
+                        // held lens can visibly grow beyond its original bounds.
                         scaleX = heldScale
                         scaleY = heldScale
                     }

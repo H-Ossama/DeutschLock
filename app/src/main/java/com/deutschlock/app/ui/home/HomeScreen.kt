@@ -47,6 +47,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,6 +81,8 @@ import com.deutschlock.app.usage.UsageTracker
 import com.deutschlock.app.util.AccessibilityGate
 import com.deutschlock.app.util.rememberAppIcon
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -125,26 +128,30 @@ fun HomeScreen(
     val hasUsageAccess = remember(refreshTick) { UsageTracker.hasUsageAccess(context) }
     val hasAccessibility = remember(refreshTick) { AccessibilityGate.isServiceEnabled(context) }
     val quizLevel = remember(refreshTick) { store.quizLevel }
-    val rows = remember(refreshTick, store.blockedPackages) {
-        val pm = context.packageManager
-        val unlocks = UnlockManager(context)
-        store.blockedPackages.map { packageName ->
-            val label = try {
-                pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
-            } catch (_: PackageManager.NameNotFoundException) {
-                packageName
-            }
-            val unlocked = unlocks.isUnlocked(packageName)
-            BlockedAppRow(
-                packageName = packageName,
-                label = label,
-                minutesUsed = UsageTracker.minutesUsedToday(context, packageName),
-                dailyLimitMinutes = store.dailyLimitMinutes(packageName),
-                unlocked = unlocked,
-                unlockMinutesLeft = if (unlocked) (unlocks.remainingSeconds(packageName) / 60).toInt() + 1 else 0,
-            )
-        }.sortedBy { it.label.lowercase() }
+    val rowsState by produceState<List<BlockedAppRow>?>(null, refreshTick, store.blockedPackages) {
+        val packages = store.blockedPackages
+        value = withContext(Dispatchers.IO) {
+            val pm = context.packageManager
+            val unlocks = UnlockManager(context)
+            packages.map { packageName ->
+                val label = try {
+                    pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
+                } catch (_: PackageManager.NameNotFoundException) {
+                    packageName
+                }
+                val unlocked = unlocks.isUnlocked(packageName)
+                BlockedAppRow(
+                    packageName = packageName,
+                    label = label,
+                    minutesUsed = UsageTracker.minutesUsedToday(context, packageName),
+                    dailyLimitMinutes = store.dailyLimitMinutes(packageName),
+                    unlocked = unlocked,
+                    unlockMinutesLeft = if (unlocked) (unlocks.remainingSeconds(packageName) / 60).toInt() + 1 else 0,
+                )
+            }.sortedBy { it.label.lowercase() }
+        }
     }
+    val rows = rowsState.orEmpty()
     val totalLimit = rows.sumOf { it.dailyLimitMinutes }
     val totalUsed = rows.sumOf { it.minutesUsed }
     val totalFraction = if (totalLimit > 0) (totalUsed.toFloat() / totalLimit).coerceIn(0f, 1f) else 0f
@@ -186,7 +193,8 @@ fun HomeScreen(
                             }, fontWeight = FontWeight.Medium)
                         }
                         Text(
-                            if (totalLimit == 0) "Choose apps to start tracking"
+                            if (rowsState == null) "Updating activity…"
+                            else if (totalLimit == 0) "Choose apps to start tracking"
                             else "used across ${rows.size} ${if (rows.size == 1) "app" else "apps"} · ${UsageDisplay.percentOfLimit(totalUsed, totalLimit)}% of daily limits",
                             style = MaterialTheme.typography.bodySmall,
                             color = OnSurfaceDim,
