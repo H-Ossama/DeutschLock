@@ -9,6 +9,7 @@ import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,6 +46,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -194,29 +198,41 @@ fun AppSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     val tapSource = remember { MutableInteractionSource() }
     val isDragging by thumbDragSource.collectIsDraggedAsState()
     val density = LocalDensity.current
-    val travelPx = with(density) { 24.dp.toPx() }
-    val baseThumbPx = with(density) { 26.dp.toPx() }
+    val travelPx = with(density) { 22.dp.toPx() }
+    val baseHolderPx = with(density) { 24.dp.toPx() }
+    val isPressed by tapSource.collectIsPressedAsState()
+    val isHeld = isDragging || isPressed
     val thumbWidth by animateDpAsState(
-        targetValue = if (isDragging) 32.dp else 26.dp,
+        targetValue = if (isHeld) 34.dp else 24.dp,
         animationSpec = spring(dampingRatio = 0.78f, stiffness = 520f),
         label = "Liquid switch thumb width",
     )
     val thumbHeight by animateDpAsState(
-        targetValue = if (isDragging) 29.dp else 26.dp,
+        targetValue = if (isHeld) 22.dp else 24.dp,
         animationSpec = spring(dampingRatio = 0.78f, stiffness = 520f),
         label = "Liquid switch thumb height",
+    )
+    val holderWidth by animateDpAsState(
+        targetValue = if (isHeld) 40.dp else 24.dp,
+        animationSpec = spring(dampingRatio = 0.8f, stiffness = 520f),
+        label = "Liquid switch glow holder width",
     )
     val restPosition by animateFloatAsState(
         targetValue = if (checked) travelPx else 0f,
         animationSpec = spring(dampingRatio = 0.82f, stiffness = 700f),
         label = "Liquid switch position",
     )
-    val thumbWidthPx = with(density) { thumbWidth.toPx() }
+    val holderWidthPx = with(density) { holderWidth.toPx() }
     var dragPositionPx by remember { mutableFloatStateOf(if (checked) travelPx else 0f) }
     LaunchedEffect(checked, isDragging) {
         if (!isDragging) dragPositionPx = if (checked) travelPx else 0f
     }
-    val trackColor = if (checked) Color(0xFF34C759) else Color(0xFF8E8E93)
+    val trackColor by animateColorAsState(
+        targetValue = if (checked) Color(0xFF34C759) else Color(0xFFD1D1D6),
+        animationSpec = spring(dampingRatio = 1f, stiffness = 520f),
+        label = "Liquid switch track color",
+    )
+    val heldGlowColor = if (checked) Color(0xFF34C759) else MaterialTheme.colorScheme.primary
     Box(
         modifier = Modifier
             .size(width = 58.dp, height = 44.dp)
@@ -230,32 +246,34 @@ fun AppSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     ) {
         val trackModifier = Modifier
             .align(Alignment.Center)
-            .size(width = 58.dp, height = 36.dp)
+            .size(width = 52.dp, height = 30.dp)
             .clip(trackShape)
             .background(trackColor)
-        Box(
-            trackModifier.border(
-                width = 1.dp,
-                color = if (checked) Color(0xFF34C759) else Color(0xFF8E8E93),
-                shape = trackShape,
-            ),
-        )
+        Box(trackModifier)
 
         val thumbModifier = Modifier
             .align(Alignment.CenterStart)
-            .padding(start = 4.dp)
+            .padding(start = 6.dp)
             .graphicsLayer {
-                translationX = if (isDragging) {
-                    dragPositionPx - (thumbWidthPx - baseThumbPx) / 2f
+                translationX = if (isHeld) {
+                    dragPositionPx - (holderWidthPx - baseHolderPx) / 2f
                 } else {
                     restPosition
                 }
-                scaleY = if (isDragging) 1.08f else 1f
             }
-            .size(thumbWidth, thumbHeight)
-            .clip(thumbShape)
-            .background(Color.White, thumbShape)
-            .border(1.dp, Color(0xFFE5E5EA), thumbShape)
+            .size(holderWidth, 34.dp)
+            .drawBehind {
+                if (isHeld) {
+                    val glowRadius = size.maxDimension * 0.9f
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(heldGlowColor.copy(alpha = 0.34f), heldGlowColor.copy(alpha = 0.15f), Color.Transparent),
+                            radius = glowRadius,
+                        ),
+                        radius = glowRadius,
+                    )
+                }
+            }
             .draggable(
                 state = rememberDraggableState { delta ->
                     dragPositionPx = (dragPositionPx + delta).coerceIn(0f, travelPx)
@@ -268,7 +286,16 @@ fun AppSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
                     if (next != checked) onCheckedChange(next)
                 },
             )
-        Box(thumbModifier)
+        Box(thumbModifier, contentAlignment = Alignment.Center) {
+            Box(
+                Modifier
+                    .size(thumbWidth, thumbHeight)
+                    .shadow(2.dp, thumbShape)
+                    .clip(thumbShape)
+                    .background(Color.White, thumbShape)
+                    .border(1.dp, Color.White.copy(alpha = 0.8f), thumbShape),
+            )
+        }
     }
 }
 
@@ -279,15 +306,57 @@ fun AppSlider(
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isDragging by interactionSource.collectIsDraggedAsState()
-    val thumbWidth by animateDpAsState(if (isDragging) 30.dp else 20.dp, label = "Liquid slider thumb width")
-    val thumbHeight by animateDpAsState(if (isDragging) 24.dp else 20.dp, label = "Liquid slider thumb height")
+    val isLiquidGlass = LocalLiquidGlass.current
+    val inactiveTrack = if (LocalLiquidGlassAmoled.current) Color(0xFF48484A) else Color(0xFFD1D1D6)
     val colors = SliderDefaults.colors(
         thumbColor = MaterialTheme.colorScheme.primary,
         activeTrackColor = MaterialTheme.colorScheme.primary,
-        inactiveTrackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.28f),
+        inactiveTrackColor = if (isLiquidGlass) inactiveTrack else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.28f),
     )
+    if (!isLiquidGlass) {
+        val interactionSource = remember { MutableInteractionSource() }
+        val isDragging by interactionSource.collectIsDraggedAsState()
+        val thumbWidth by animateDpAsState(if (isDragging) 30.dp else 20.dp, label = "Standard slider thumb width")
+        val thumbHeight by animateDpAsState(if (isDragging) 24.dp else 20.dp, label = "Standard slider thumb height")
+        Slider(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = modifier,
+            interactionSource = interactionSource,
+            colors = colors,
+            thumb = {
+                Box(
+                    Modifier
+                        .size(thumbWidth, thumbHeight)
+                        .graphicsLayer { alpha = if (isDragging) 0.98f else 0.94f }
+                        .clip(RoundedCornerShape(percent = 50))
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(Color.White.copy(alpha = 0.88f), MaterialTheme.colorScheme.primary.copy(alpha = 0.62f)),
+                            ),
+                        )
+                        .border(1.dp, Color.White.copy(alpha = 0.82f), RoundedCornerShape(percent = 50)),
+                )
+            },
+        )
+        return
+    }
+
+    val interactionSource = remember { MutableInteractionSource() }
+    val isDragging by interactionSource.collectIsDraggedAsState()
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val isHeld = isDragging || isPressed
+    val thumbWidth by animateDpAsState(
+        if (isHeld) 34.dp else 20.dp,
+        animationSpec = spring(dampingRatio = 0.8f, stiffness = 520f),
+        label = "Liquid slider thumb width",
+    )
+    val thumbHeight by animateDpAsState(
+        if (isHeld) 22.dp else 20.dp,
+        animationSpec = spring(dampingRatio = 0.8f, stiffness = 520f),
+        label = "Liquid slider thumb height",
+    )
+    val sliderGlowColor = MaterialTheme.colorScheme.primary
     Slider(
         value = value,
         onValueChange = onValueChange,
@@ -297,16 +366,35 @@ fun AppSlider(
         thumb = {
             Box(
                 Modifier
-                    .size(thumbWidth, thumbHeight)
-                    .graphicsLayer { alpha = if (isDragging) 0.98f else 0.94f }
-                    .clip(RoundedCornerShape(percent = 50))
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(Color.White.copy(alpha = 0.88f), MaterialTheme.colorScheme.primary.copy(alpha = 0.62f)),
-                        ),
-                    )
-                    .border(1.dp, Color.White.copy(alpha = 0.82f), RoundedCornerShape(percent = 50)),
-            )
+                    .size(width = 52.dp, height = 40.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (isHeld) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        val glowRadius = size.maxDimension * 0.78f
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    sliderGlowColor.copy(alpha = 0.34f),
+                                    sliderGlowColor.copy(alpha = 0.14f),
+                                    Color.Transparent,
+                                ),
+                                radius = glowRadius,
+                            ),
+                            radius = glowRadius,
+                        )
+                    }
+                }
+                Box(
+                    Modifier
+                        .size(thumbWidth, thumbHeight)
+                        .graphicsLayer { alpha = if (isHeld) 1f else 0.98f }
+                        .shadow(2.dp, RoundedCornerShape(percent = 50))
+                        .clip(RoundedCornerShape(percent = 50))
+                        .background(Color.White)
+                        .border(1.dp, Color(0xFFE5E5EA), RoundedCornerShape(percent = 50)),
+                )
+            }
         },
     )
 }

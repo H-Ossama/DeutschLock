@@ -98,8 +98,8 @@ These formulas describe the tuned reference. If another framework uses different
 ## Buttons, switches, sliders, and countdowns
 
 - Use platform button, switch, slider, and choice components styled through Liquid Glass color, shape, and type tokens. Buttons use the active theme accent and a short translucent press bloom; suppress the default touch flash when it conflicts with the glass feedback.
-- Make switches semantic on/off controls with a refractive capsule track. The bright glass thumb grows into a pill while held, tracks horizontal dragging 1:1, and settles at the nearest on/off endpoint on release. Preserve tap and accessibility toggle behavior.
-- Make sliders semantic value controls with a rounded glass thumb that brightens and widens while dragged, then returns to its resting shape. Update values continuously with the finger.
+- Make switches semantic on/off controls with a slim capsule track: neutral gray while off and green while on. Use a small white thumb with a soft resting shadow. On touch/hold, stretch it into a short horizontal pill and bloom a restrained blue or green glow behind it; track direct horizontal drags 1:1 and settle at the nearest endpoint on release. Preserve tap and accessibility toggle behavior.
+- Make sliders semantic value controls with a thin gray inactive track and blue active track. Use a small white thumb with a soft shadow; while held, widen the thumb into a pill and show a soft blue glow around it. Keep the glow in a fixed-size drawing layer so it does not change the slider's layout, and update values continuously with the finger.
 - Apply the selected canvas, color roles, typography, and control shapes to every screen and secondary flow, including the lock/countdown and quiz screens. Do not leave one flow on the old standard-theme background while Liquid Glass is active.
 - Keep timer/countdown data readable as content. Use the active typography and colors; reserve the strongest glass surface for the interactive control instead of turning every value into a decorative pane.
 
@@ -139,8 +139,8 @@ FLOATING NAVBAR
 - As soon as a tab is touched or dragged, scale the lens to exactly 1.25× so it visibly protrudes beyond the capsule, including at the first and last tabs. On release/cancel, spring it back to exactly 1×.
 - A drag moves the lens continuously with the finger and has modest elastic resistance at either end. Preview the destination beneath the lens, but switch pages only when the finger is released, to the destination where the lens ended. A normal tap still selects its tab.
 - Style buttons with the current Liquid Glass accent and a short glass bloom while pressed, with no default white/sky-blue flash.
-- Use refractive capsule switches with a glass thumb that grows into a pill while held, tracks horizontal dragging 1:1, and settles to the nearest endpoint on release. Keep tap and accessibility toggling functional.
-- Make slider thumbs brighter and wider while they are dragged, and keep values linked continuously to the finger.
+- Use slim switches with a gray off track, green on track, and a small white thumb. On hold, grow the thumb into a pill and show a soft state-colored glow; track horizontal dragging 1:1 and settle to the nearest endpoint on release. Keep tap and accessibility toggling functional.
+- Use a thin gray slider track with blue active fill and a small white thumb. While held, widen the thumb into a pill with a soft blue glow; keep values linked continuously to the finger and return the thumb to its compact resting shape on release.
 - Apply the light/AMOLED colors, sans typography, rounded controls, and backdrop to every screen, dialog, and lock/countdown flow.
 - Remove default touch indication if it causes a white/sky-blue flash. Do not add a separate colored hover sheen.
 
