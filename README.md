@@ -4,6 +4,8 @@
 
 > Your limits stay in your control. DeutschLock works on-device and has no account, ads, or network-dependent features.
 
+**[Visit the DeutschLock landing page](https://h-ossama.github.io/DeutschLock/)**
+
 ## What you can do
 
 - **Choose apps and set limits.** Search installed apps, filter by installed/system/selected, and set a separate daily allowance for each app. System apps require confirmation before they are added.
