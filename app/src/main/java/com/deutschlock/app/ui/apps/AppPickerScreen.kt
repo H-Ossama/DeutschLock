@@ -57,6 +57,7 @@ import com.deutschlock.app.ui.theme.SurfaceBorder
 import com.deutschlock.app.ui.theme.SurfaceDark
 import com.deutschlock.app.ui.theme.TimerAmber
 import com.deutschlock.app.ui.theme.Hairline
+import com.deutschlock.app.ui.theme.LocalLiquidGlass
 import com.deutschlock.app.ui.theme.RulingLabel
 import com.deutschlock.app.util.rememberAppIcon
 import kotlinx.coroutines.Dispatchers
@@ -173,8 +174,12 @@ fun AppPickerScreen(store: BlockedAppsStore, onDone: () -> Unit, bottomOverlayPa
             )
 
             LazyColumn(
-                Modifier.weight(1f),
-                contentPadding = PaddingValues(bottom = bottomOverlayPadding),
+                Modifier.weight(1f).then(
+                    if (LocalLiquidGlass.current && visible.isNotEmpty()) {
+                        Modifier.clip(MaterialTheme.shapes.large).background(SurfaceDark).padding(horizontal = 12.dp)
+                    } else Modifier
+                ),
+                contentPadding = PaddingValues(bottom = bottomOverlayPadding + if (LocalLiquidGlass.current) 8.dp else 0.dp),
                 verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
                 items(visible, key = { it.packageName }) { app ->

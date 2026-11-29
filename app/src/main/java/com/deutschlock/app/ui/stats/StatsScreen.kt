@@ -65,6 +65,7 @@ import com.deutschlock.app.ui.theme.BackgroundDark
 import com.deutschlock.app.ui.theme.BrandViolet
 import com.deutschlock.app.ui.theme.BrandVioletSoft
 import com.deutschlock.app.ui.theme.Hairline
+import com.deutschlock.app.ui.theme.LiquidGlassGroup
 import com.deutschlock.app.ui.theme.OnSurfaceDim
 import com.deutschlock.app.ui.theme.OnSurfaceLight
 import com.deutschlock.app.ui.theme.SurfaceDark
@@ -153,12 +154,14 @@ fun StatsScreen(store: BlockedAppsStore, bottomOverlayPadding: Dp = 0.dp) {
                 }
                 Hairline()
                 Spacer(Modifier.height(18.dp))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    OverviewMetric(if (apps.isEmpty()) "—" else "$cleanDays / $HISTORY_DAYS", if (apps.isEmpty()) "select apps" else "days within limits", Modifier.weight(1f))
-                    VerticalRail(Modifier.height(42.dp))
-                    OverviewMetric(if (apps.isEmpty()) "—" else "$streak ${if (streak == 1) "day" else "days"}", if (apps.isEmpty()) "add apps to track" else "current streak", Modifier.weight(1f))
-                    VerticalRail(Modifier.height(42.dp))
-                    OverviewMetric(weekAccuracy?.let { "$it%" } ?: "—", "quiz accuracy", Modifier.weight(1f))
+                LiquidGlassGroup {
+                    Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        OverviewMetric(if (apps.isEmpty()) "—" else "$cleanDays / $HISTORY_DAYS", if (apps.isEmpty()) "select apps" else "days within limits", Modifier.weight(1f))
+                        VerticalRail(Modifier.height(42.dp))
+                        OverviewMetric(if (apps.isEmpty()) "—" else "$streak ${if (streak == 1) "day" else "days"}", if (apps.isEmpty()) "add apps to track" else "current streak", Modifier.weight(1f))
+                        VerticalRail(Modifier.height(42.dp))
+                        OverviewMetric(weekAccuracy?.let { "$it%" } ?: "—", "quiz accuracy", Modifier.weight(1f))
+                    }
                 }
                 Spacer(Modifier.height(18.dp))
                 Hairline()

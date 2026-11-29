@@ -13,6 +13,8 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -121,6 +123,29 @@ fun Hairline(modifier: Modifier = Modifier, color: Color = SurfaceBorder) {
 }
 
 @Composable
+fun LiquidGlassGroup(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val glass = LocalLiquidGlass.current
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(
+                if (glass) {
+                    Modifier
+                        .clip(MaterialTheme.shapes.large)
+                        .background(MaterialTheme.colorScheme.surface)
+                        .padding(horizontal = 16.dp)
+                } else {
+                    Modifier
+                },
+            ),
+        content = content,
+    )
+}
+
+@Composable
 fun VerticalRail(modifier: Modifier = Modifier, color: Color = BrandViolet) {
     Canvas(modifier.width(1.dp)) {
         drawLine(color = color, start = androidx.compose.ui.geometry.Offset(0.5f, 0f), end = androidx.compose.ui.geometry.Offset(0.5f, size.height), strokeWidth = 1f)
@@ -129,17 +154,26 @@ fun VerticalRail(modifier: Modifier = Modifier, color: Color = BrandViolet) {
 
 @Composable
 fun RulingLabel(number: String, label: String, modifier: Modifier = Modifier) {
-    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(number, style = MaterialTheme.typography.labelSmall, color = BrandViolet, fontWeight = FontWeight.SemiBold, letterSpacing = 1.4.sp)
-        Spacer(Modifier.width(10.dp))
-        val liquidGlass = LocalLiquidGlass.current
+    if (LocalLiquidGlass.current) {
         Text(
-            if (liquidGlass) label else label.uppercase(),
-            style = MaterialTheme.typography.labelSmall,
+            text = label,
+            modifier = modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.titleSmall,
             color = OnSurfaceDim,
             fontWeight = FontWeight.Medium,
-            letterSpacing = if (liquidGlass) 0.2.sp else 1.5.sp,
         )
+    } else {
+        Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(number, style = MaterialTheme.typography.labelSmall, color = BrandViolet, fontWeight = FontWeight.SemiBold, letterSpacing = 1.4.sp)
+            Spacer(Modifier.width(10.dp))
+            Text(
+                label.uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                color = OnSurfaceDim,
+                fontWeight = FontWeight.Medium,
+                letterSpacing = 1.5.sp,
+            )
+        }
     }
 }
 
@@ -182,11 +216,7 @@ fun AppSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     LaunchedEffect(checked, isDragging) {
         if (!isDragging) dragPositionPx = if (checked) travelPx else 0f
     }
-    val trackFill = if (checked) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
-    } else {
-        Color.White.copy(alpha = 0.22f)
-    }
+    val trackColor = if (checked) Color(0xFF34C759) else Color(0xFF8E8E93)
     Box(
         modifier = Modifier
             .size(width = 58.dp, height = 44.dp)
@@ -202,15 +232,11 @@ fun AppSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
             .align(Alignment.Center)
             .size(width = 58.dp, height = 36.dp)
             .clip(trackShape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = 0.34f), trackFill, trackFill.copy(alpha = 0.72f)),
-                ),
-            )
+            .background(trackColor)
         Box(
             trackModifier.border(
                 width = 1.dp,
-                color = if (checked) MaterialTheme.colorScheme.primary.copy(alpha = 0.72f) else Color.White.copy(alpha = 0.72f),
+                color = if (checked) Color(0xFF34C759) else Color(0xFF8E8E93),
                 shape = trackShape,
             ),
         )
@@ -228,15 +254,8 @@ fun AppSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
             }
             .size(thumbWidth, thumbHeight)
             .clip(thumbShape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        Color.White.copy(alpha = if (isDragging) 0.78f else 0.88f),
-                        Color.White.copy(alpha = if (isDragging) 0.42f else 0.62f),
-                    ),
-                ),
-            )
-            .border(1.dp, Color.White.copy(alpha = 0.92f), thumbShape)
+            .background(Color.White, thumbShape)
+            .border(1.dp, Color(0xFFE5E5EA), thumbShape)
             .draggable(
                 state = rememberDraggableState { delta ->
                     dragPositionPx = (dragPositionPx + delta).coerceIn(0f, travelPx)
@@ -306,18 +325,8 @@ fun RailRowDivider(modifier: Modifier = Modifier) {
 @Composable
 fun LiquidGlassBackdrop(modifier: Modifier = Modifier, dark: Boolean) {
     val amoled = LocalLiquidGlassAmoled.current
-    val base = if (amoled) Color.Black else if (dark) Color(0xFF10141B) else Color(0xFFF0F4F8)
-    val glow = if (dark) Color(0xFF526987) else Color(0xFFB8D4F0)
-    Box(
-        modifier.fillMaxSize().background(base).then(
-            if (amoled) Modifier else Modifier.background(
-                Brush.radialGradient(
-                    colors = listOf(glow.copy(alpha = if (dark) 0.3f else 0.44f), Color.Transparent),
-                    radius = 1000f,
-                ),
-            ),
-        ),
-    )
+    val base = if (amoled) Color.Black else Color(0xFFF2F2F7)
+    Box(modifier.fillMaxSize().background(base))
 }
 
 @Composable

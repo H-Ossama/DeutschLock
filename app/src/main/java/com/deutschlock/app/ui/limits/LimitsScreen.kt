@@ -2,6 +2,7 @@ package com.deutschlock.app.ui.limits
 
 import android.content.pm.PackageManager
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -38,9 +40,11 @@ import com.deutschlock.app.data.BlockedAppsStore
 import com.deutschlock.app.ui.theme.BackgroundDark
 import com.deutschlock.app.ui.theme.BrandViolet
 import com.deutschlock.app.ui.theme.Hairline
+import com.deutschlock.app.ui.theme.LocalLiquidGlass
 import com.deutschlock.app.ui.theme.OnSurfaceDim
 import com.deutschlock.app.ui.theme.OnSurfaceLight
 import com.deutschlock.app.ui.theme.RulingLabel
+import com.deutschlock.app.ui.theme.SurfaceDark
 import com.deutschlock.app.ui.theme.TimerRed
 import com.deutschlock.app.ui.theme.VerticalRail
 import com.deutschlock.app.usage.UsageDisplay
@@ -78,8 +82,12 @@ fun LimitsScreen(
                 Text("No apps selected yet. Open Apps to choose what you want to limit.", style = MaterialTheme.typography.bodyLarge, color = OnSurfaceDim, modifier = Modifier.padding(vertical = 16.dp))
             }
             LazyColumn(
-                Modifier.weight(1f),
-                contentPadding = PaddingValues(bottom = bottomOverlayPadding),
+                Modifier.weight(1f).then(
+                    if (LocalLiquidGlass.current && blocked.isNotEmpty()) {
+                        Modifier.clip(MaterialTheme.shapes.large).background(SurfaceDark).padding(horizontal = 12.dp)
+                    } else Modifier
+                ),
+                contentPadding = PaddingValues(bottom = bottomOverlayPadding + if (LocalLiquidGlass.current) 8.dp else 0.dp),
                 verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
                 items(blocked, key = { it }) { packageName ->

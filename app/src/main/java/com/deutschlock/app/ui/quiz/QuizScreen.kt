@@ -36,6 +36,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -54,6 +55,8 @@ import com.deutschlock.app.ui.theme.SurfaceElevated
 import com.deutschlock.app.ui.theme.TimerGreen
 import com.deutschlock.app.ui.theme.TimerRed
 import com.deutschlock.app.ui.theme.Hairline
+import com.deutschlock.app.ui.theme.LocalLiquidGlass
+import com.deutschlock.app.ui.theme.SurfaceDark
 import com.deutschlock.app.ui.theme.RulingLabel
 import com.deutschlock.app.ui.theme.VerticalRail
 import kotlinx.coroutines.delay
@@ -148,7 +151,12 @@ private fun QuestionCard(prompt: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 12.dp),
+            .padding(vertical = 12.dp)
+            .then(
+                if (LocalLiquidGlass.current) {
+                    Modifier.clip(MaterialTheme.shapes.large).background(SurfaceDark).padding(16.dp)
+                } else Modifier
+            ),
     ) {
         Text(
             text = prompt,

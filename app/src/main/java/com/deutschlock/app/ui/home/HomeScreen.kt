@@ -69,9 +69,12 @@ import com.deutschlock.app.ui.theme.BackgroundDark
 import com.deutschlock.app.ui.theme.AppSwitch
 import com.deutschlock.app.ui.theme.BrandViolet
 import com.deutschlock.app.ui.theme.Hairline
+import com.deutschlock.app.ui.theme.LiquidGlassGroup
+import com.deutschlock.app.ui.theme.LocalLiquidGlass
 import com.deutschlock.app.ui.theme.OnSurfaceDim
 import com.deutschlock.app.ui.theme.OnSurfaceLight
 import com.deutschlock.app.ui.theme.SurfaceElevated
+import com.deutschlock.app.ui.theme.SurfaceDark
 import com.deutschlock.app.ui.theme.TimerAmber
 import com.deutschlock.app.ui.theme.TimerGreen
 import com.deutschlock.app.ui.theme.TimerRed
@@ -177,7 +180,8 @@ fun HomeScreen(
                 Hairline()
                 Spacer(Modifier.height(18.dp))
 
-                Text("Your app time", style = MaterialTheme.typography.titleMedium, color = OnSurfaceDim)
+                LiquidGlassGroup {
+                Text("Your app time", style = MaterialTheme.typography.titleMedium, color = OnSurfaceDim, modifier = Modifier.padding(top = 12.dp))
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -242,6 +246,8 @@ fun HomeScreen(
                             )
                         }
                     }
+                }
+                Spacer(Modifier.height(8.dp))
                 }
                 Spacer(Modifier.height(24.dp))
                 Hairline()
@@ -359,7 +365,10 @@ private fun HomeAppRow(app: BlockedAppRow, onClick: () -> Unit) {
     }
 
     Column(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = "Edit ${app.label} limit", onClick = onClick).padding(vertical = 8.dp),
+        Modifier.fillMaxWidth()
+            .then(if (LocalLiquidGlass.current) Modifier.clip(MaterialTheme.shapes.large).background(SurfaceDark).padding(horizontal = 12.dp) else Modifier)
+            .clickable(role = Role.Button, onClickLabel = "Edit ${app.label} limit", onClick = onClick)
+            .padding(vertical = 8.dp),
     ) {
         Row(Modifier.heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
             val icon = rememberAppIcon(app.packageName)

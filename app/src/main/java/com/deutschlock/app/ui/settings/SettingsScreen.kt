@@ -34,6 +34,7 @@ import com.deutschlock.app.ui.theme.BrandViolet
 import com.deutschlock.app.ui.theme.Hairline
 import com.deutschlock.app.ui.theme.AppSlider
 import com.deutschlock.app.ui.theme.AppSwitch
+import com.deutschlock.app.ui.theme.LiquidGlassGroup
 import com.deutschlock.app.ui.theme.OnSurfaceDim
 import com.deutschlock.app.ui.theme.OnSurfaceLight
 import com.deutschlock.app.ui.theme.RulingLabel
@@ -85,27 +86,29 @@ fun SettingsScreen(
             Text("Theme", style = MaterialTheme.typography.titleMedium, color = primaryText)
             Text("Choose a standard theme or the Liquid Glass appearance.", style = MaterialTheme.typography.bodyMedium, color = secondaryText)
             Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(true to "Dark", false to "Light").forEach { (dark, label) ->
-                    FilterChip(selected = !liquidGlass && darkTheme == dark, onClick = {
-                        store.darkTheme = dark
-                        store.liquidGlassTheme = false
-                        store.liquidGlassAmoled = false
-                        onThemeChanged(dark)
-                        onLiquidGlassChanged(false)
-                        onLiquidGlassAmoledChanged(false)
-                        changed()
-                    }, label = { Text(label) })
+            LiquidGlassGroup {
+                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(true to "Dark", false to "Light").forEach { (dark, label) ->
+                        FilterChip(selected = !liquidGlass && darkTheme == dark, onClick = {
+                            store.darkTheme = dark
+                            store.liquidGlassTheme = false
+                            store.liquidGlassAmoled = false
+                            onThemeChanged(dark)
+                            onLiquidGlassChanged(false)
+                            onLiquidGlassAmoledChanged(false)
+                            changed()
+                        }, label = { Text(label) })
+                    }
+                    FilterChip(
+                        selected = liquidGlass,
+                        onClick = {
+                            store.liquidGlassTheme = true
+                            onLiquidGlassChanged(true)
+                            changed()
+                        },
+                        label = { Text("Liquid Glass") },
+                    )
                 }
-                FilterChip(
-                    selected = liquidGlass,
-                    onClick = {
-                        store.liquidGlassTheme = true
-                        onLiquidGlassChanged(true)
-                        changed()
-                    },
-                    label = { Text("Liquid Glass") },
-                )
             }
 
             if (liquidGlass) {
@@ -116,6 +119,7 @@ fun SettingsScreen(
                 Spacer(Modifier.height(4.dp))
                 Text("Tune the glass and the canvas beneath it.", style = MaterialTheme.typography.bodyMedium, color = secondaryText)
                 Spacer(Modifier.height(18.dp))
+                LiquidGlassGroup {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("AMOLED black", style = MaterialTheme.typography.titleMedium, color = primaryText)
@@ -172,16 +176,20 @@ fun SettingsScreen(
                     Text("Subtle", style = MaterialTheme.typography.labelSmall, color = secondaryText)
                     Text("Liquid", style = MaterialTheme.typography.labelSmall, color = secondaryText)
                 }
+                Spacer(Modifier.height(8.dp))
+                }
             }
 
             RulingLabel("02", "German practice")
             Spacer(Modifier.height(14.dp))
-            Text("Quiz difficulty", style = MaterialTheme.typography.titleMedium, color = OnSurfaceLight)
-            Text("Choose the level used when an app reaches its limit.", style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim)
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(BlockedAppsStore.LEVEL_A1 to "A1", BlockedAppsStore.LEVEL_A2 to "A2", BlockedAppsStore.LEVEL_MIX to "Mixed").forEach { (value, label) ->
-                    FilterChip(selected = level == value, onClick = { store.quizLevel = value; changed() }, label = { Text(label) })
+            LiquidGlassGroup {
+                Text("Quiz difficulty", style = MaterialTheme.typography.titleMedium, color = OnSurfaceLight, modifier = Modifier.padding(top = 14.dp))
+                Text("Choose the level used when an app reaches its limit.", style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim)
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+                    listOf(BlockedAppsStore.LEVEL_A1 to "A1", BlockedAppsStore.LEVEL_A2 to "A2", BlockedAppsStore.LEVEL_MIX to "Mixed").forEach { (value, label) ->
+                        FilterChip(selected = level == value, onClick = { store.quizLevel = value; changed() }, label = { Text(label) })
+                    }
                 }
             }
 
@@ -190,6 +198,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(24.dp))
             RulingLabel("03", "Quiet hours")
             Spacer(Modifier.height(12.dp))
+            LiquidGlassGroup {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Sleep schedule", style = MaterialTheme.typography.titleMedium, color = OnSurfaceLight)
@@ -204,18 +213,23 @@ fun SettingsScreen(
                 Spacer(Modifier.height(6.dp))
                 Text("Quizzes pause during quiet hours.", style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
             }
+            Spacer(Modifier.height(8.dp))
+            }
 
             Spacer(Modifier.height(26.dp))
             Hairline()
             Spacer(Modifier.height(24.dp))
             RulingLabel("04", "Required access")
             Spacer(Modifier.height(10.dp))
+            LiquidGlassGroup {
             AccessRow("Usage access", if (usageAccess) "Connected" else "Needed to measure app time", usageAccess) {
                 context.startActivity(UsageTracker.usageAccessSettingsIntent())
             }
             Hairline()
             AccessRow("App blocking", if (blockingAccess) "Service is on" else "Needed to show the lock screen", blockingAccess) {
                 context.startActivity(AccessibilityGate.settingsIntent())
+            }
+            Spacer(Modifier.height(4.dp))
             }
 
             Spacer(Modifier.height(26.dp))

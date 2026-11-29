@@ -13,7 +13,7 @@ val LocalStatusColors = staticCompositionLocalOf { StatusColors(Color(0xFF426B4C
 val BackgroundDark: Color @Composable get() = MaterialTheme.colorScheme.background
 val SurfaceDark: Color @Composable get() = MaterialTheme.colorScheme.surface
 val SurfaceElevated: Color @Composable get() = MaterialTheme.colorScheme.surfaceVariant
-val SurfaceBorder: Color @Composable get() = MaterialTheme.colorScheme.outline
+val SurfaceBorder: Color @Composable get() = if (LocalLiquidGlass.current) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.outline
 val OnSurfaceLight: Color @Composable get() = MaterialTheme.colorScheme.onSurface
 val OnSurfaceDim: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 
