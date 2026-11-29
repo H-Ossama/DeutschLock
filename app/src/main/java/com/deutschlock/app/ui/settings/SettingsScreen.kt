@@ -100,9 +100,7 @@ fun SettingsScreen(
                 FilterChip(
                     selected = liquidGlass,
                     onClick = {
-                        store.darkTheme = true
                         store.liquidGlassTheme = true
-                        onThemeChanged(true)
                         onLiquidGlassChanged(true)
                         changed()
                     },

@@ -38,7 +38,7 @@ Apply those principles to the target platform rather than copying iOS APIs liter
 
 ## Canvas colors and light behavior
 
-The reference app uses these Liquid Glass canvas and accent values. Treat them as a starting palette, then map to the target project's tokens:
+The default Liquid Glass appearance is light. Turning on **AMOLED black** switches to a dark, pure-black variant; turning it off returns to light Liquid Glass, independent of the previously selected standard theme. The reference app uses these canvas and accent values. Treat them as a starting palette, then map to the target project's tokens:
 
 | Role | Reference value/behavior |
 | --- | --- |
@@ -46,8 +46,8 @@ The reference app uses these Liquid Glass canvas and accent values. Treat them a
 | Dark ambient glow | `#526987`, radial and low opacity (`0.30`) |
 | Light canvas | `#F0F4F8` |
 | Light ambient glow | `#B8D4F0`, radial and low opacity (`0.44`) |
-| Dark glass accent | `#9CC5FF`; selected navbar icon uses `#A9C9FF` |
-| Light glass accent | `#0061A4` |
+| Default light glass accent | `#1769AA` |
+| AMOLED glass accent | `#A9C9FF` |
 | AMOLED canvas | Pure `#000000`; suppress the ambient glow |
 | Capsule tint | Dark `#10141B` or light white, controlled by frost |
 
@@ -109,8 +109,8 @@ Add an opt-in iOS-inspired Liquid Glass theme to this app, matching the full app
 
 VISUAL DIRECTION
 - Use real live backdrop sampling/refraction so the content behind the surfaces is visible and reflected through the glass. Keep Liquid Glass screens transparent enough for their canvas and content to show through. Do not make the navbar an opaque separate holder or a generic uniform blur panel.
-- Add a quiet ambient canvas: dark `#10141B` with a low-opacity radial blue-gray glow (`#526987`, about 0.30 opacity); light `#F0F4F8` with a low-opacity pale-blue glow (`#B8D4F0`, about 0.44 opacity). Add an optional AMOLED mode with pure `#000000` and no ambient glow.
-- Use soft blue accents in Liquid Glass mode: approximately `#9CC5FF` for dark theme and `#0061A4` for light theme. A selected navbar icon can use the lighter `#A9C9FF`. Keep contrast readable. Avoid transient white or sky-blue touch flashes.
+- Default Liquid Glass to light regardless of whether the standard app theme was previously Light or Dark. Use a light canvas `#F0F4F8` with a low-opacity pale-blue radial glow (`#B8D4F0`, about 0.44 opacity). The optional AMOLED toggle switches to pure `#000000` with no glow; turning it off always returns to light Liquid Glass. Keep the standard Dark theme as its own choice.
+- Use a restrained blue accent in light Liquid Glass mode (reference `#1769AA`) and pale blue in AMOLED mode (`#A9C9FF`). Keep contrast readable. Avoid transient white or sky-blue touch flashes.
 - Use the platform sans-serif font throughout Liquid Glass mode, including headings, labels, and controls; keep the app's existing typography in its other themes. Use one coherent native-feeling icon family with semantically correct icons for this app's destinations.
 - Style buttons, switches, sliders, and choice controls with clear state, readable labels, restrained platform-appropriate shapes, and no unnecessary decorative wrappers. Follow current Apple Liquid Glass guidance when the target is iOS; translate the same visual principles appropriately on other platforms.
 

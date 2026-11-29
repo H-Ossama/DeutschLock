@@ -78,8 +78,8 @@ fun DeutschLockTheme(
     glassDistortion: Int = BlockedGlassDefaults.DISTORTION,
     content: @Composable () -> Unit,
 ) {
-    // Liquid Glass is a dark material treatment; AMOLED only changes its canvas to pure black.
-    val effectiveDark = dark || liquidGlass
+    // Liquid Glass defaults to its light appearance; AMOLED switches only its canvas and roles to dark.
+    val effectiveDark = if (liquidGlass) amoled else dark
     val status = if (effectiveDark) {
         StatusColors(Color(0xFF8AC793), Color(0xFFFFC66E), Color(0xFFFFB4A9))
     } else {
@@ -87,26 +87,49 @@ fun DeutschLockTheme(
     }
     val baseScheme = if (effectiveDark) DeutschLockDarkColorScheme else DeutschLockLightColorScheme
     val colorScheme = if (liquidGlass) {
-        baseScheme.copy(
-            primary = Color(0xFFA9C9FF),
-            onPrimary = Color(0xFF10233D),
-            primaryContainer = Color(0xFF29486F),
-            onPrimaryContainer = Color(0xFFD7E6FF),
-            secondary = Color(0xFFB9C9E0),
-            onSecondary = Color(0xFF202A38),
-            secondaryContainer = Color(0xFF303B4B),
-            onSecondaryContainer = Color(0xFFE0E7F1),
-            background = Color.Transparent,
-            onBackground = Color(0xFFF5F7FB),
-            surface = Color(0xB81A2029),
-            onSurface = Color(0xFFF5F7FB),
-            surfaceVariant = Color(0x80313B49),
-            onSurfaceVariant = Color(0xFFD0D8E3),
-            outline = Color(0x66FFFFFF),
-            outlineVariant = Color(0x33FFFFFF),
-            error = Color(0xFFFFB4AB),
-            onError = Color(0xFF690005),
-        )
+        if (effectiveDark) {
+            baseScheme.copy(
+                primary = Color(0xFFA9C9FF),
+                onPrimary = Color(0xFF10233D),
+                primaryContainer = Color(0xFF29486F),
+                onPrimaryContainer = Color(0xFFD7E6FF),
+                secondary = Color(0xFFB9C9E0),
+                onSecondary = Color(0xFF202A38),
+                secondaryContainer = Color(0xFF303B4B),
+                onSecondaryContainer = Color(0xFFE0E7F1),
+                background = Color.Transparent,
+                onBackground = Color(0xFFF5F7FB),
+                surface = Color(0xB81A2029),
+                onSurface = Color(0xFFF5F7FB),
+                surfaceVariant = Color(0x80313B49),
+                onSurfaceVariant = Color(0xFFD0D8E3),
+                outline = Color(0x66FFFFFF),
+                outlineVariant = Color(0x33FFFFFF),
+                error = Color(0xFFFFB4AB),
+                onError = Color(0xFF690005),
+            )
+        } else {
+            baseScheme.copy(
+                primary = Color(0xFF1769AA),
+                onPrimary = Color.White,
+                primaryContainer = Color(0xFFD6E8FF),
+                onPrimaryContainer = Color(0xFF102A45),
+                secondary = Color(0xFF526987),
+                onSecondary = Color.White,
+                secondaryContainer = Color(0xFFDCE8F5),
+                onSecondaryContainer = Color(0xFF202D3D),
+                background = Color.Transparent,
+                onBackground = Color(0xFF17212D),
+                surface = Color(0xBFFFFFFF),
+                onSurface = Color(0xFF17212D),
+                surfaceVariant = Color(0xA6E7EEF6),
+                onSurfaceVariant = Color(0xFF4F5E70),
+                outline = Color(0x6674879B),
+                outlineVariant = Color(0x3374879B),
+                error = Color(0xFFBA1A1A),
+                onError = Color.White,
+            )
+        }
     } else baseScheme
     val typography = if (liquidGlass) {
         val system = FontFamily.SansSerif

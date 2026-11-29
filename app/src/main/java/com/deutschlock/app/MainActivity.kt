@@ -119,10 +119,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val store = BlockedAppsStore(this)
-        // Liquid Glass uses its dark appearance regardless of the last standard theme.
-        // Normalize older saved preferences so a prior Light selection cannot make the
-        // glass canvas white on launch.
-        if (store.liquidGlassTheme && !store.darkTheme) store.darkTheme = true
         setContent {
             var darkTheme by remember { mutableStateOf(store.darkTheme) }
             var liquidGlass by remember { mutableStateOf(store.liquidGlassTheme) }
@@ -131,7 +127,7 @@ class MainActivity : ComponentActivity() {
             var glassDistortionPreference by remember { mutableStateOf(store.liquidGlassDistortion) }
             SideEffect {
                 WindowCompat.getInsetsController(window, window.decorView).apply {
-                    val useDarkSystemBars = darkTheme || liquidGlass || glassAmoled
+                    val useDarkSystemBars = if (liquidGlass) glassAmoled else darkTheme
                     isAppearanceLightStatusBars = !useDarkSystemBars
                     isAppearanceLightNavigationBars = !useDarkSystemBars
                 }
@@ -170,7 +166,7 @@ class MainActivity : ComponentActivity() {
                 val backdrop = rememberLayerBackdrop()
                 Box(Modifier.fillMaxSize()) {
                     Box(Modifier.fillMaxSize().layerBackdrop(backdrop)) {
-                    if (glassEnabled) LiquidGlassBackdrop(dark = darkTheme || glassEnabled)
+                    if (glassEnabled) LiquidGlassBackdrop(dark = amoledEnabled)
                     Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     containerColor = if (glassEnabled) Color.Transparent else BackgroundDark,
@@ -309,7 +305,7 @@ class MainActivity : ComponentActivity() {
                                 Screen.Settings to Icons.Rounded.Settings,
                             ),
                             selected = screen,
-                            dark = darkTheme || amoledEnabled,
+                            dark = amoledEnabled,
                             frost = glassFrost,
                             distortion = glassDistortion,
                             onSelect = { screen = it },
@@ -488,7 +484,7 @@ private fun GlassBottomNavigationBar(
             ) {
                 items.forEachIndexed { index, (destination, icon) ->
                     val isSelected = destination == selected
-                    val selectedColor = if (dark) Color(0xFFA9C9FF) else Color(0xFF356DB6)
+                    val selectedColor = if (dark) Color(0xFFA9C9FF) else Color(0xFF1769AA)
                     val contentColor = if (isSelected) {
                         selectedColor
                     } else if (dark) {
