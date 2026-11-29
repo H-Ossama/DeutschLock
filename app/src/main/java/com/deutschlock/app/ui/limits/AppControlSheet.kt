@@ -110,6 +110,7 @@ fun AppControlSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
+    val screenHeightPx = with(density) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
     var sheetDragOffset by remember { mutableFloatStateOf(0f) }
     var sheetIsDragging by remember { mutableStateOf(false) }
     var snapBackJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
@@ -207,7 +208,8 @@ fun AppControlSheet(
                         },
                         onDragStopped = { velocity ->
                             sheetIsDragging = false
-                            val dismiss = sheetDragOffset >= with(density) { 84.dp.toPx() } || velocity >= 900f
+                            val dismissDistance = screenHeightPx * 0.60f
+                            val dismiss = sheetDragOffset >= dismissDistance || velocity >= 900f
                             if (dismiss) {
                                 scope.launch {
                                     sheetState.hide()
@@ -235,7 +237,7 @@ fun AppControlSheet(
             }
         },
     ) {
-        val maxSheetHeight = LocalConfiguration.current.screenHeightDp.dp * 0.92f
+        val maxSheetHeight = LocalConfiguration.current.screenHeightDp.dp * 0.80f
         Column(
             Modifier
                 .fillMaxWidth()
@@ -399,41 +401,42 @@ fun AppControlSheet(
                         }
                     },
                 )
-                EditorDivider()
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("Notify me", style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.SansSerif), color = EditorText, modifier = Modifier.weight(1f))
-                    Text(
-                        if (alertEnabled && alertMinutes > 0) "%02d min before".format(alertMinutes) else "Off",
-                        style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.SansSerif),
-                        color = EditorOrange,
-                    )
-                }
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(180.dp)
-                        .padding(horizontal = 16.dp)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(EditorSurface),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Box(Modifier.fillMaxWidth(0.88f).height(36.dp).clip(CircleShape).background(EditorGroup))
-                    WheelSelector(
-                        options = (0..BlockedAppsStore.MAX_LIMIT_ALERT_MINUTES).toList(),
-                        selectedIndex = alertMinutes.coerceIn(0, BlockedAppsStore.MAX_LIMIT_ALERT_MINUTES),
-                        label = { "%02d".format(it) },
-                        onSelected = { alertMinutes = it },
-                        onSettled = { minutes ->
-                            if (minutes == 0) {
-                                alertEnabled = false
-                                alertSettingsRequested = false
-                            }
-                            else if (alertEnabled && notificationsUnavailable) requestAlertPermission()
-                        },
-                    )
+                if (alertEnabled) {
+                    EditorDivider()
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("Notify me", style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.SansSerif), color = EditorText, modifier = Modifier.weight(1f))
+                        Text(
+                            if (alertMinutes > 0) "%02d min before".format(alertMinutes) else "Off",
+                            style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.SansSerif),
+                            color = EditorOrange,
+                        )
+                    }
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(180.dp)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(EditorSurface),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Box(Modifier.fillMaxWidth(0.88f).height(36.dp).clip(CircleShape).background(EditorGroup))
+                        WheelSelector(
+                            options = (0..BlockedAppsStore.MAX_LIMIT_ALERT_MINUTES).toList(),
+                            selectedIndex = alertMinutes.coerceIn(0, BlockedAppsStore.MAX_LIMIT_ALERT_MINUTES),
+                            label = { "%02d".format(it) },
+                            onSelected = { alertMinutes = it },
+                            onSettled = { minutes ->
+                                if (minutes == 0) {
+                                    alertEnabled = false
+                                    alertSettingsRequested = false
+                                }
+                                else if (alertEnabled && notificationsUnavailable) requestAlertPermission()
+                            },
+                        )
+                    }
                 }
             }
 
