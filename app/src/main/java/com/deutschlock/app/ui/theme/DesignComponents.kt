@@ -346,16 +346,6 @@ fun AppSlider(
     val isDragging by interactionSource.collectIsDraggedAsState()
     val isPressed by interactionSource.collectIsPressedAsState()
     val isHeld = isDragging || isPressed
-    val thumbWidth by animateDpAsState(
-        if (isHeld) 34.dp else 20.dp,
-        animationSpec = spring(dampingRatio = 0.8f, stiffness = 520f),
-        label = "Liquid slider thumb width",
-    )
-    val thumbHeight by animateDpAsState(
-        if (isHeld) 22.dp else 20.dp,
-        animationSpec = spring(dampingRatio = 0.8f, stiffness = 520f),
-        label = "Liquid slider thumb height",
-    )
     val sliderGlowColor = MaterialTheme.colorScheme.primary
     Slider(
         value = value,
@@ -366,35 +356,39 @@ fun AppSlider(
         thumb = {
             Box(
                 Modifier
-                    .size(width = 52.dp, height = 40.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (isHeld) {
-                    Canvas(Modifier.fillMaxSize()) {
-                        val glowRadius = size.maxDimension * 0.78f
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                colors = listOf(
-                                    sliderGlowColor.copy(alpha = 0.34f),
-                                    sliderGlowColor.copy(alpha = 0.14f),
-                                    Color.Transparent,
+                    .size(20.dp)
+                    .drawBehind {
+                        if (isHeld) {
+                            val glowRadius = 24.dp.toPx()
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(
+                                        sliderGlowColor.copy(alpha = 0.34f),
+                                        sliderGlowColor.copy(alpha = 0.14f),
+                                        Color.Transparent,
+                                    ),
+                                    radius = glowRadius,
                                 ),
                                 radius = glowRadius,
-                            ),
-                            radius = glowRadius,
-                        )
+                            )
+                        }
                     }
-                }
-                Box(
-                    Modifier
-                        .size(thumbWidth, thumbHeight)
-                        .graphicsLayer { alpha = if (isHeld) 1f else 0.98f }
-                        .shadow(2.dp, RoundedCornerShape(percent = 50))
-                        .clip(RoundedCornerShape(percent = 50))
-                        .background(Color.White)
-                        .border(1.dp, Color(0xFFE5E5EA), RoundedCornerShape(percent = 50)),
-                )
-            }
+                    .graphicsLayer { scaleX = if (isHeld) 1.7f else 1f }
+                    .shadow(2.dp, RoundedCornerShape(percent = 50))
+                    .clip(RoundedCornerShape(percent = 50))
+                    .background(Color.White)
+                    .border(1.dp, Color(0xFFE5E5EA), RoundedCornerShape(percent = 50)),
+            )
+        },
+        track = { sliderState ->
+            SliderDefaults.Track(
+                sliderState = sliderState,
+                modifier = Modifier.height(2.dp),
+                colors = colors,
+                thumbTrackGapSize = 0.dp,
+                trackInsideCornerSize = 1.dp,
+                drawStopIndicator = null,
+            )
         },
     )
 }
