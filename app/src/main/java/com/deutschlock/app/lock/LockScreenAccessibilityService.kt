@@ -65,6 +65,15 @@ class LockScreenAccessibilityService : AccessibilityService() {
         // During sleep hours a quiz unlock does not open the app.
         val unlocked = !sleeping && unlocks.isUnlocked(pkg)
         val used = UsageTracker.minutesUsedToday(this, pkg)
+        AppLimitAlertNotifier.notifyIfNeeded(
+            context = this,
+            store = store,
+            packageName = pkg,
+            usedMinutes = used,
+            limitMinutes = store.dailyLimitMinutes(pkg),
+            isSleeping = sleeping,
+            isUnlocked = unlocked,
+        )
         val lock = LockDecision.shouldLock(
             foregroundPackage = pkg,
             ownPackage = packageName,

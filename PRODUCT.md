@@ -20,12 +20,12 @@ The app pairs user-controlled app limits with short German practice as an option
 
 ## Operating Context
 
-Android phones. Users select apps, set per-app daily limits, grant Usage Access and enable the accessibility service, then monitor usage and adjust quiz level and sleep hours. All data and quiz activity stay on-device.
+Android phones. Users select apps, set per-app daily limits and optional advance reminders, grant Usage Access and enable the accessibility service, then monitor usage and adjust quiz level and sleep hours. All data and quiz activity stay on-device; reminder notifications use Android's notification permission.
 
 ## Capabilities and Constraints
 
 - Native Kotlin and Jetpack Compose Android application; minimum Android 10.
-- App selection, per-app limits, usage tracking, accessibility-based blocking, German quizzes at A1/A2/mixed levels, temporary quiz unlocks, cooldowns and override, two daily five-minute Quick peeks with a two-hour cooldown, weekly stats, sleep mode, and a usage widget.
+- App selection, per-app limits and optional local warnings before a limit, usage tracking, accessibility-based blocking, German quizzes at A1/A2/mixed levels, temporary quiz unlocks, cooldowns and override, two daily five-minute Quick peeks with a two-hour cooldown, weekly stats, sleep mode, and a usage widget.
 - No account, ads, or network-dependent product flow.
 - B1 quizzes and long-term spaced repetition scheduling are not implemented.
 - Accessibility service and usage access permissions are required for enforcement and usage measurement.

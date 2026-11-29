@@ -92,6 +92,7 @@ import com.deutschlock.app.data.QuestionBank
 import com.deutschlock.app.ui.apps.AppPickerScreen
 import com.deutschlock.app.ui.home.HomeScreen
 import com.deutschlock.app.ui.limits.LimitsScreen
+import com.deutschlock.app.ui.limits.AppControlSheet
 import com.deutschlock.app.ui.lock.LockScreen
 import com.deutschlock.app.ui.quiz.QuizScreen
 import com.deutschlock.app.ui.settings.SettingsScreen
@@ -139,7 +140,9 @@ class MainActivity : ComponentActivity() {
                 glassDistortion = glassDistortionPreference,
             ) {
                 var screen by remember { mutableStateOf(Screen.Home) }
-                BackHandler(enabled = screen != Screen.Home) { screen = Screen.Home }
+                var editingAppPackage by remember { mutableStateOf<String?>(null) }
+                var appControlsRevision by remember { mutableIntStateOf(0) }
+                BackHandler(enabled = screen != Screen.Home && editingAppPackage == null) { screen = Screen.Home }
                 val expanded = LocalConfiguration.current.screenWidthDp >= 600
                 val glassEnabled = LocalLiquidGlass.current
                 val destinations = if (glassEnabled) {
@@ -247,7 +250,8 @@ class MainActivity : ComponentActivity() {
                                 Screen.Home -> HomeScreen(
                                     store = store,
                                     onPickApps = { screen = Screen.PickApps },
-                                    onEditLimits = { screen = Screen.Limits },
+                                    onEditApp = { editingAppPackage = it },
+                                    appControlsRevision = appControlsRevision,
                                     onOpenStats = { screen = Screen.Stats },
                                     onTestLock = { screen = Screen.LockPreview },
                                     bottomOverlayPadding = glassContentPadding,
@@ -261,6 +265,8 @@ class MainActivity : ComponentActivity() {
                                     store = store,
                                     onDone = { screen = Screen.Home },
                                     onPickApps = { screen = Screen.PickApps },
+                                    onEditApp = { editingAppPackage = it },
+                                    appControlsRevision = appControlsRevision,
                                     bottomOverlayPadding = glassContentPadding,
                                 )
                                 Screen.Stats -> StatsScreen(store = store, bottomOverlayPadding = glassContentPadding)
@@ -306,6 +312,17 @@ class MainActivity : ComponentActivity() {
                             frost = glassFrost,
                             distortion = glassDistortion,
                             onSelect = { screen = it },
+                        )
+                    }
+                    editingAppPackage?.let { packageName ->
+                        AppControlSheet(
+                            packageName = packageName,
+                            store = store,
+                            onDismiss = { editingAppPackage = null },
+                            onSave = {
+                                appControlsRevision++
+                                editingAppPackage = null
+                            },
                         )
                     }
                 }

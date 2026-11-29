@@ -117,10 +117,11 @@ private const val MOTION_MS = 220
 fun HomeScreen(
     store: BlockedAppsStore,
     onPickApps: () -> Unit,
-    onEditLimits: () -> Unit,
+    onEditApp: (String) -> Unit,
     onOpenStats: () -> Unit,
     onTestLock: () -> Unit,
     bottomOverlayPadding: Dp = 0.dp,
+    appControlsRevision: Int = 0,
 ) {
     val context = LocalContext.current
     var refreshTick by remember { mutableIntStateOf(0) }
@@ -142,7 +143,7 @@ fun HomeScreen(
     val hasUsageAccess = remember(refreshTick) { UsageTracker.hasUsageAccess(context) }
     val hasAccessibility = remember(refreshTick) { AccessibilityGate.isServiceEnabled(context) }
     val quizLevel = remember(refreshTick) { store.quizLevel }
-    val rowsState by produceState<List<BlockedAppRow>?>(null, refreshTick, store.blockedPackages) {
+    val rowsState by produceState<List<BlockedAppRow>?>(null, refreshTick, appControlsRevision, store.blockedPackages) {
         val packages = store.blockedPackages
         value = withContext(Dispatchers.IO) {
             val pm = context.packageManager
@@ -202,7 +203,7 @@ fun HomeScreen(
                 SectionHeader("Your apps", "Daily use compared with each limit", "Edit", onPickApps)
                 if (rows.isEmpty()) EmptyApps(onPickApps)
             }
-            items(rows, key = { it.packageName }) { app -> HomeAppRow(app, onClick = onEditLimits) }
+            items(rows, key = { it.packageName }) { app -> HomeAppRow(app, onClick = { onEditApp(app.packageName) }) }
             item {
                 SectionHeader("German practice", "A little progress every day", "Stats", onOpenStats)
                 PracticeCard(quizStats.questionsPracticed, questionCount, quizStats.answersCorrect, quizStats.answersTotal)
@@ -370,7 +371,7 @@ private fun HomeAppRow(app: BlockedAppRow, onClick: () -> Unit) {
     Column(
         Modifier.fillMaxWidth()
             .then(if (LocalLiquidGlass.current) Modifier.clip(MaterialTheme.shapes.large).background(SurfaceDark).padding(horizontal = 12.dp) else Modifier)
-            .clickable(role = Role.Button, onClickLabel = "Edit ${app.label} limit", onClick = onClick)
+            .clickable(role = Role.Button, onClickLabel = "Edit ${app.label} controls", onClick = onClick)
             .padding(vertical = 8.dp),
     ) {
         Row(Modifier.heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {

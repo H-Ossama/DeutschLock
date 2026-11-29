@@ -104,7 +104,7 @@ Display, headline, and the largest title role use the platform serif family. Mat
 
 ## Layout
 
-Screens use a single-column scroll flow with 22–24dp horizontal insets. Today starts with a compact date header, a direct used/remaining measure, and blocking readiness; selected apps pair each app's used/limit numbers with a status and progress mark. App rows open limit editing, while explicit actions open app selection, lock preview, and weekly stats. German practice and sleep controls follow the daily app list. The app picker combines search, horizontally scrolling filters, selected count, and an app list; system apps are marked and require confirmation before adding. Selected system apps remain removable from the Selected filter. Limits puts a 48dp minus/plus control around each daily allowance, and offers a Choose apps action when there are zero or one selected apps. Settings stacks quiet-hour steppers on compact widths.
+Screens use a single-column scroll flow with 22–24dp horizontal insets. Today starts with a compact date header, a direct used/remaining measure, and blocking readiness; selected apps pair each app's used/limit numbers with a status and progress mark. App rows open that app's controls, while explicit actions open app selection, lock preview, and weekly stats. German practice and sleep controls follow the daily app list. The app picker combines search, horizontally scrolling filters, selected count, and an app list; system apps are marked and require confirmation before adding. Selected system apps remain removable from the Selected filter. Limits presents each app's usage, daily allowance, and advance-warning status; selecting a row opens its control sheet. Settings stacks quiet-hour steppers on compact widths.
 
 Navigation has five destinations—Today, Apps, Limits, Stats, Settings—with the compact navigation bar or expanded navigation rail selected by available width. Preserve vertical scrolling and adaptive text sizing.
 
@@ -126,14 +126,15 @@ For the portable implementation notes and a copy-paste prompt for other projects
 
 ## Shapes
 
-Material 3 supplies control shapes. Small app icon wells use the small theme shape; compact controls and chips retain the native theme's gently rounded corners. Rails and dividers stay straight and one dp wide. Keep the limit stepper's 48dp touch target.
+Material 3 supplies control shapes. Small app icon wells use the small theme shape; compact controls and chips retain the native theme's gently rounded corners. Rails and dividers stay straight and one dp wide. App-control sheet actions retain 48dp touch targets.
 
 ## Components
 
 - **Primary and outlined actions:** use native Material filled, outlined, and text buttons. The Today Test lock action opens the lock and quiz preview without changing live app selection or enforcement state.
 - **Lock screen Quick peek:** keep the German quiz as the primary action and show Quick peek as a secondary outlined action. State the five-minute duration, remaining daily uses, and two-hour wait clearly; hide Quick peek during quiet hours and in preview mode.
 - **App picker:** show launcher apps with icon, name, checkbox, search, and All / Installed / System / Selected filter chips. Mark system apps; ask for confirmation before adding one, explain possible core-feature impact, and provide removal through the Selected filter.
-- **Limit stepper:** center the daily minute allowance between 48dp outlined minus and plus buttons. Disable each action at its minimum or maximum. When there are no or one selected apps, keep the low-count Choose apps action visible.
+- **Per-app controls:** tapping an app on Today or Limits opens a partial-height Material 3 modal sheet. The sheet follows the supplied iOS timer-edit reference with a two-column snapping duration wheel, graphite grouped rows, a rounded close action, and a warm save action. Dragging downward dismisses without saving; the check action commits the draft. It edits the daily allowance, blocking toggle, and optional advance notification lead time. The warning is sent locally at most once per app each day, and the Android notification permission is requested only when the user enables it.
+- **Limits list:** rows show use, daily allowance, and advance-warning status; tap a row to edit its controls in the sheet. When there are no or one selected apps, keep the low-count Choose apps action visible.
 - **Quiz chips and sleep switch:** use Material FilterChip for A1, A2, and Mixed. Pair the sleep switch with its state and show From/Until time steppers only when enabled.
 - **Permission rows:** show Usage access and App blocking with concise readiness text and Set up or Manage actions. Today also places the matching setup action beside the status it resolves.
 - **Usage measure:** pair aggregate used time with total allowance and remaining minutes. Keep selected-app rows aligned across the narrow rail, with state and used/limit minutes together.

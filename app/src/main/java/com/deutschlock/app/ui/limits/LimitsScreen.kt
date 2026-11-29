@@ -3,6 +3,7 @@ package com.deutschlock.app.ui.limits
 import android.content.pm.PackageManager
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
@@ -18,20 +20,20 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -56,7 +58,9 @@ fun LimitsScreen(
     store: BlockedAppsStore,
     onDone: () -> Unit,
     onPickApps: () -> Unit,
+    onEditApp: (String) -> Unit,
     bottomOverlayPadding: Dp = 0.dp,
+    appControlsRevision: Int = 0,
 ) {
     val context = LocalContext.current
     val pm = context.packageManager
@@ -91,32 +95,40 @@ fun LimitsScreen(
                 verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
                 items(blocked, key = { it }) { packageName ->
-                    var limit by remember(packageName) { mutableIntStateOf(store.dailyLimitMinutes(packageName)) }
-                    val usedToday = remember(packageName) { UsageTracker.minutesUsedToday(context, packageName) }
+                    val limit = store.dailyLimitMinutes(packageName)
+                    val alertMinutes = store.limitAlertMinutes(packageName)
+                    val usedToday = remember(packageName, appControlsRevision) { UsageTracker.minutesUsedToday(context, packageName) }
                     val over = UsageDisplay.isOver(usedToday, limit)
-                    Row(Modifier.fillMaxWidth().height(96.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable(role = Role.Button, onClickLabel = "Edit ${labelFor(packageName)} controls") { onEditApp(packageName) }
+                            .heightIn(min = 76.dp)
+                            .padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         val icon = rememberAppIcon(packageName)
-                        if (icon != null) Image(icon, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(38.dp))
+                        if (icon != null) Image(icon, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(42.dp))
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(labelFor(packageName), style = MaterialTheme.typography.titleMedium, color = OnSurfaceLight)
-                            Text(if (over) "$usedToday min used · over allowance" else "$usedToday min used today", style = MaterialTheme.typography.bodySmall, color = if (over) TimerRed else OnSurfaceDim)
+                            Text(
+                                if (over) "$usedToday min used · over allowance" else "$usedToday min used today",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (over) TimerRed else OnSurfaceDim,
+                            )
+                            Text(
+                                if (alertMinutes > 0) "Alert ${alertMinutes} min before limit" else "No advance alert",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = OnSurfaceDim,
+                            )
                         }
-                        VerticalRail(Modifier.height(46.dp))
-                        Row(Modifier.width(174.dp).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                            StepperButton("−", limit > BlockedAppsStore.MIN_LIMIT_MINUTES) {
-                                limit = (limit - BlockedAppsStore.LIMIT_STEP_MINUTES).coerceAtLeast(BlockedAppsStore.MIN_LIMIT_MINUTES)
-                                store.setDailyLimitMinutes(packageName, limit)
-                            }
-                            Column(Modifier.width(70.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("$limit", style = MaterialTheme.typography.titleLarge, color = OnSurfaceLight, fontWeight = FontWeight.SemiBold)
-                                Text("MIN / DAY", style = MaterialTheme.typography.labelSmall, color = OnSurfaceDim, textAlign = TextAlign.Center)
-                            }
-                            StepperButton("+", limit < BlockedAppsStore.MAX_LIMIT_MINUTES) {
-                                limit = (limit + BlockedAppsStore.LIMIT_STEP_MINUTES).coerceAtMost(BlockedAppsStore.MAX_LIMIT_MINUTES)
-                                store.setDailyLimitMinutes(packageName, limit)
-                            }
+                        VerticalRail(Modifier.height(48.dp))
+                        Column(Modifier.padding(start = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("${limit}m", style = MaterialTheme.typography.titleMedium, color = OnSurfaceLight, fontWeight = FontWeight.SemiBold)
+                            Text("PER DAY", style = MaterialTheme.typography.labelSmall, color = OnSurfaceDim, textAlign = TextAlign.Center)
                         }
+                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = OnSurfaceDim, modifier = Modifier.padding(start = 4.dp))
                     }
                     Hairline()
                 }
@@ -139,12 +151,5 @@ fun LimitsScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun StepperButton(symbol: String, enabled: Boolean, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(48.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
-        Text(symbol, style = MaterialTheme.typography.titleLarge, color = if (enabled) BrandViolet else OnSurfaceDim)
     }
 }

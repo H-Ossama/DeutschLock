@@ -18,6 +18,22 @@ class BlockedAppsStore(context: Context) {
         prefs.edit().putInt(KEY_LIMIT_PREFIX + packageName, minutes).apply()
     }
 
+    /** Minutes remaining when the per-app limit warning should be sent; zero disables it. */
+    fun limitAlertMinutes(packageName: String): Int =
+        prefs.getInt(KEY_LIMIT_ALERT_PREFIX + packageName, DEFAULT_LIMIT_ALERT_MINUTES)
+            .coerceIn(0, MAX_LIMIT_ALERT_MINUTES)
+
+    fun setLimitAlertMinutes(packageName: String, minutes: Int) {
+        prefs.edit().putInt(KEY_LIMIT_ALERT_PREFIX + packageName, minutes.coerceIn(0, MAX_LIMIT_ALERT_MINUTES)).apply()
+    }
+
+    fun hasSentLimitAlertToday(packageName: String): Boolean =
+        prefs.getInt(KEY_LIMIT_ALERT_SENT_PREFIX + packageName, 0) == todayKey()
+
+    fun markLimitAlertSent(packageName: String) {
+        prefs.edit().putInt(KEY_LIMIT_ALERT_SENT_PREFIX + packageName, todayKey()).apply()
+    }
+
     /**
      * Sleep mode: while enabled, blocked apps lock during the window
      * regardless of usage, and quizzes are unavailable.
@@ -63,6 +79,8 @@ class BlockedAppsStore(context: Context) {
     companion object {
         private const val KEY_BLOCKED = "blocked_packages"
         private const val KEY_LIMIT_PREFIX = "limit_"
+        private const val KEY_LIMIT_ALERT_PREFIX = "limit_alert_"
+        private const val KEY_LIMIT_ALERT_SENT_PREFIX = "limit_alert_sent_"
         private const val KEY_QUIZ_LEVEL = "quiz_level"
         private const val KEY_DARK_THEME = "dark_theme"
         private const val KEY_LIQUID_GLASS_THEME = "liquid_glass_theme"
@@ -76,10 +94,16 @@ class BlockedAppsStore(context: Context) {
         const val MIN_LIMIT_MINUTES = 15
         const val MAX_LIMIT_MINUTES = 240
         const val LIMIT_STEP_MINUTES = 15
+        const val DEFAULT_LIMIT_ALERT_MINUTES = 0
+        const val MAX_LIMIT_ALERT_MINUTES = 60
         const val LEVEL_A1 = "A1"
         const val LEVEL_A2 = "A2"
         const val LEVEL_MIX = "MIX"
         const val DEFAULT_GLASS_FROST = 12
         const val DEFAULT_GLASS_DISTORTION = 68
+
+        private fun todayKey(): Int = java.util.Calendar.getInstance().let {
+            it.get(java.util.Calendar.YEAR) * 1000 + it.get(java.util.Calendar.DAY_OF_YEAR)
+        }
     }
 }
