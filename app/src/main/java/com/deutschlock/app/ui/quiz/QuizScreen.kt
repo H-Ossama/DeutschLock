@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -36,18 +37,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.deutschlock.app.data.Question
 import com.deutschlock.app.data.QuestionBank
 import com.deutschlock.app.data.QuizLogic
 import com.deutschlock.app.ui.theme.BackgroundDark
 import com.deutschlock.app.ui.theme.BrandViolet
-import com.deutschlock.app.ui.theme.BrandVioletSoft
 import com.deutschlock.app.ui.theme.OnSurfaceDim
 import com.deutschlock.app.ui.theme.OnSurfaceLight
 import com.deutschlock.app.ui.theme.SurfaceBorder
@@ -122,7 +122,7 @@ fun QuizScreen(
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Question ${index + 1} of ${questions.size}", style = MaterialTheme.typography.titleLarge, color = OnSurfaceLight, modifier = Modifier.weight(1f))
-                    VerticalRail(Modifier.height(28.dp))
+                    if (!LocalLiquidGlass.current) VerticalRail(Modifier.height(28.dp))
                     Text("Correct: $score / ${questions.size}", style = MaterialTheme.typography.labelLarge, color = BrandViolet, modifier = Modifier.padding(start = 10.dp))
                 }
                 Spacer(Modifier.height(10.dp))
@@ -151,10 +151,10 @@ private fun QuestionCard(prompt: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 12.dp)
+            .padding(vertical = 8.dp)
             .then(
                 if (LocalLiquidGlass.current) {
-                    Modifier.clip(MaterialTheme.shapes.large).background(SurfaceDark).padding(16.dp)
+                    Modifier.clip(MaterialTheme.shapes.large).background(SurfaceDark).padding(20.dp)
                 } else Modifier
             ),
     ) {
@@ -163,8 +163,10 @@ private fun QuestionCard(prompt: String) {
             style = MaterialTheme.typography.headlineSmall,
             color = OnSurfaceLight,
         )
-        Spacer(Modifier.height(14.dp))
-        Hairline()
+        if (!LocalLiquidGlass.current) {
+            Spacer(Modifier.height(14.dp))
+            Hairline()
+        }
     }
 }
 
@@ -176,7 +178,54 @@ private fun ChoiceQuestion(q: Question, onDone: (Boolean) -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         QuestionCard(prompt = q.prompt)
         Spacer(Modifier.height(24.dp))
-        q.options.forEachIndexed { i, option ->
+        if (LocalLiquidGlass.current) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.large)
+                    .background(SurfaceDark),
+            ) {
+                q.options.forEachIndexed { i, option ->
+                    val isCorrect = i == q.answerIndex
+                    val isSelected = i == selected
+                    val rowColor = when {
+                        answered && isCorrect -> TimerGreen.copy(alpha = 0.10f)
+                        answered && isSelected -> TimerRed.copy(alpha = 0.10f)
+                        else -> Color.Transparent
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(rowColor)
+                            .clickable(
+                                enabled = !answered,
+                                role = Role.Button,
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = androidx.compose.foundation.LocalIndication.current,
+                            ) {
+                                selected = i
+                                onDone(isCorrect)
+                            }
+                            .heightIn(min = 56.dp)
+                            .padding(horizontal = 18.dp, vertical = 14.dp),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = option,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = OnSurfaceLight,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (answered && (isCorrect || isSelected)) {
+                                Text(if (isCorrect) "✓" else "×", color = if (isCorrect) TimerGreen else TimerRed, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                    if (i < q.options.lastIndex) Hairline(Modifier.padding(start = 18.dp))
+                }
+            }
+        } else q.options.forEachIndexed { i, option ->
             val isCorrect = i == q.answerIndex
             val borderColor = when {
                 !answered -> SurfaceBorder
@@ -233,17 +282,18 @@ private fun OrderQuestion(q: Question, onDone: (Boolean) -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 96.dp)
-                .background(SurfaceElevated, MaterialTheme.shapes.small)
+                .clip(MaterialTheme.shapes.large)
+                .background(if (LocalLiquidGlass.current) SurfaceDark else SurfaceElevated)
                 .border(
-                    2.dp,
+                    if (LocalLiquidGlass.current) 1.dp else 2.dp,
                     when {
                         !submitted -> BrandViolet
                         correctSentence -> TimerGreen
                         else -> TimerRed
                     },
-                    MaterialTheme.shapes.small,
+                    MaterialTheme.shapes.large,
                 )
-                    .padding(12.dp),
+                .padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -310,11 +360,12 @@ private fun OrderQuestion(q: Question, onDone: (Boolean) -> Unit) {
                 enabled = !submitted && remaining.isEmpty(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = BrandViolet,
-                    contentColor = Color.White,
+                    contentColor = if (LocalLiquidGlass.current) MaterialTheme.colorScheme.onPrimary else Color.White,
                     disabledContainerColor = BrandViolet.copy(alpha = 0.25f),
                     disabledContentColor = OnSurfaceDim,
                 ),
-                shape = RoundedCornerShape(16.dp),
+                shape = if (LocalLiquidGlass.current) MaterialTheme.shapes.large else RoundedCornerShape(16.dp),
+                modifier = Modifier.heightIn(min = 52.dp),
             ) {
                 Text(
                     text = "Check",
@@ -332,8 +383,9 @@ private fun AnswerFeedback(correct: Boolean, correctAnswer: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(accent.copy(alpha = 0.14f), RoundedCornerShape(12.dp))
-            .border(2.dp, accent, RoundedCornerShape(12.dp))
+            .clip(if (LocalLiquidGlass.current) MaterialTheme.shapes.medium else RoundedCornerShape(12.dp))
+            .background(accent.copy(alpha = if (LocalLiquidGlass.current) 0.10f else 0.14f), if (LocalLiquidGlass.current) MaterialTheme.shapes.medium else RoundedCornerShape(12.dp))
+            .border(if (LocalLiquidGlass.current) 1.dp else 2.dp, accent.copy(alpha = if (LocalLiquidGlass.current) 0.7f else 1f), if (LocalLiquidGlass.current) MaterialTheme.shapes.medium else RoundedCornerShape(12.dp))
             .padding(horizontal = 18.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -392,7 +444,17 @@ private fun QuizResult(
     val accent = if (passed) TimerGreen else TimerRed
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.padding(32.dp),
+        modifier = Modifier
+            .padding(24.dp)
+            .then(
+                if (LocalLiquidGlass.current) {
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.large)
+                        .background(SurfaceDark)
+                        .padding(24.dp)
+                } else Modifier.padding(8.dp)
+            ),
     ) {
         RulingLabel("${score}/${total}", if (passed) "Passed" else "Try again")
         Spacer(Modifier.height(24.dp))
@@ -413,9 +475,10 @@ private fun QuizResult(
             onClick = onDone,
             colors = ButtonDefaults.buttonColors(
                 containerColor = BrandViolet,
-                contentColor = Color.White,
+                contentColor = if (LocalLiquidGlass.current) MaterialTheme.colorScheme.onPrimary else Color.White,
             ),
-            shape = RoundedCornerShape(16.dp),
+            shape = if (LocalLiquidGlass.current) MaterialTheme.shapes.large else RoundedCornerShape(16.dp),
+            modifier = Modifier.heightIn(min = 52.dp),
         ) {
             Text(
                 text = if (passed) "Open the app" else "Back to the lock",
